@@ -1,0 +1,421 @@
+import { useEffect, useRef, useState, useMemo } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { cn } from '@/lib/utils'
+import { useUpdateCard, useDeleteCard } from '@/hooks/useCards'
+import { useBoardMembers } from '@/hooks/useBoards'
+import type { CardDTO, CardLabelDTO } from '@/types/api'
+
+// ── Presets labels ────────────────────────────────────────────────────────────
+
+const LABEL_COLORS = [
+  '#ef4444', '#f97316', '#eab308', '#22c55e',
+  '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899',
+]
+
+// ── Schema ────────────────────────────────────────────────────────────────────
+
+const CardFormSchema = z.object({
+  title: z.string().min(1, 'Le titre est requis').max(200),
+  description: z.string().max(5000).optional().default(''),
+  deadline: z.string().optional().default(''),
+})
+
+type CardForm = z.infer<typeof CardFormSchema>
+
+// ── Props ─────────────────────────────────────────────────────────────────────
+
+interface CardModalProps {
+  card: CardDTO
+  boardId: string
+  onClose: () => void
+}
+
+// ── Component ─────────────────────────────────────────────────────────────────
+
+export default function CardModal({ card, boardId, onClose }: CardModalProps) {
+  const updateCard = useUpdateCard()
+  const deleteCard = useDeleteCard()
+  const { data: members = [] } = useBoardMembers(boardId)
+
+  // Labels state (local copy — saved on form submit)
+  const [labels, setLabels] = useState<CardLabelDTO[]>(card.labels)
+  const [newLabelText, setNewLabelText] = useState('')
+  const [newLabelColor, setNewLabelColor] = useState(LABEL_COLORS[0])
+
+  // Assignees state (local copy)
+  const [assignees, setAssignees] = useState<string[]>(card.assignees)
+
+  const dialogRef = useRef<HTMLDivElement>(null)
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isDirty },
+    reset,
+  } = useForm<CardForm>({
+    resolver: zodResolver(CardFormSchema),
+    defaultValues: {
+      title: card.title,
+      description: card.description ?? '',
+      deadline: card.deadline ? card.deadline.slice(0, 10) : '',
+    },
+  })
+
+  // Fermeture sur Escape
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  async function onSubmit(data: CardForm) {
+    await updateCard.mutateAsync({
+      boardId,
+      cardId: card.id,
+      title: data.title,
+      description: data.description,
+      deadline: data.deadline ? `${data.deadline}T12:00:00.000Z` : null,
+      labels,
+      assignees,
+    })
+    onClose()
+  }
+
+  async function handleDelete() {
+    if (!confirm(`Supprimer la carte « ${card.title} » ?`)) return
+    await deleteCard.mutateAsync({ boardId, cardId: card.id, columnId: card.columnId })
+    onClose()
+  }
+
+  function addLabel() {
+    const text = newLabelText.trim()
+    if (!text) return
+    setLabels((prev) => [...prev, { text, color: newLabelColor }])
+    setNewLabelText('')
+  }
+
+  function removeLabel(index: number) {
+    setLabels((prev) => prev.filter((_, i) => i !== index))
+  }
+
+  function toggleAssignee(userId: string) {
+    setAssignees((prev) =>
+      prev.includes(userId) ? prev.filter((id) => id !== userId) : [...prev, userId]
+    )
+  }
+
+  const hasChanges =
+    isDirty ||
+    JSON.stringify(labels) !== JSON.stringify(card.labels) ||
+    JSON.stringify(assignees) !== JSON.stringify(card.assignees)
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose()
+      }}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="card-modal-title"
+    >
+      <div
+        ref={dialogRef}
+        className="w-full max-w-2xl bg-card rounded-xl shadow-2xl my-8"
+      >
+        <form onSubmit={handleSubmit(onSubmit)}>
+          {/* Header */}
+          <div className="flex items-start gap-3 p-6 pb-4 border-b border-border">
+            <div className="flex-1 space-y-1">
+              <label htmlFor="card-title" className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                Titre
+              </label>
+              <input
+                id="card-title"
+                type="text"
+                {...register('title')}
+                className={cn(
+                  'w-full font-semibold text-lg bg-transparent focus:outline-none focus:ring-2 focus:ring-ring rounded px-1 -mx-1',
+                  errors.title && 'ring-2 ring-destructive rounded'
+                )}
+              />
+              {errors.title && (
+                <p className="text-xs text-destructive">{errors.title.message}</p>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="shrink-0 text-muted-foreground hover:text-foreground text-2xl leading-none transition-colors mt-0.5"
+            >
+              ×
+            </button>
+          </div>
+
+          <div className="p-6 grid grid-cols-1 md:grid-cols-[1fr_220px] gap-6">
+            {/* Colonne principale */}
+            <div className="space-y-5">
+              {/* Description */}
+              <div className="space-y-1.5">
+                <label htmlFor="card-desc" className="text-sm font-medium">
+                  Description
+                </label>
+                <textarea
+                  id="card-desc"
+                  rows={5}
+                  placeholder="Ajoutez une description…"
+                  {...register('description')}
+                  className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring resize-none"
+                />
+              </div>
+
+              {/* Labels */}
+              <div className="space-y-2">
+                <p className="text-sm font-medium">Labels</p>
+                {labels.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {labels.map((label, i) => (
+                      <span
+                        key={i}
+                        className="flex items-center gap-1 text-xs px-2 py-0.5 rounded-full text-white font-medium"
+                        style={{ backgroundColor: label.color }}
+                      >
+                        {label.text}
+                        <button
+                          type="button"
+                          onClick={() => removeLabel(i)}
+                          className="opacity-70 hover:opacity-100 leading-none"
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <div className="flex items-center gap-2">
+                  <div className="flex gap-1">
+                    {LABEL_COLORS.map((color) => (
+                      <button
+                        key={color}
+                        type="button"
+                        onClick={() => setNewLabelColor(color)}
+                        className={cn(
+                          'w-5 h-5 rounded-full transition-transform hover:scale-110',
+                          newLabelColor === color && 'ring-2 ring-offset-1 ring-foreground scale-110'
+                        )}
+                        style={{ backgroundColor: color }}
+                      />
+                    ))}
+                  </div>
+                  <input
+                    type="text"
+                    value={newLabelText}
+                    onChange={(e) => setNewLabelText(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault()
+                        addLabel()
+                      }
+                    }}
+                    placeholder="Nouveau label…"
+                    className="flex-1 min-w-0 text-sm border rounded px-2 py-1 bg-background focus:outline-none focus:ring-2 focus:ring-ring"
+                  />
+                  <button
+                    type="button"
+                    onClick={addLabel}
+                    className="text-sm px-2.5 py-1 rounded border border-border hover:bg-muted transition-colors"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Sidebar */}
+            <div className="space-y-5">
+              {/* Deadline */}
+              <div className="space-y-1.5">
+                <label htmlFor="card-deadline" className="text-sm font-medium">
+                  Échéance
+                </label>
+                <input
+                  id="card-deadline"
+                  type="date"
+                  {...register('deadline')}
+                  className="w-full text-sm border rounded px-3 py-1.5 bg-background focus:outline-none focus:ring-2 focus:ring-ring"
+                />
+              </div>
+
+              {/* Assignees */}
+              <div className="space-y-1.5">
+                <p className="text-sm font-medium">Assignés</p>
+                {members.length === 0 && (
+                  <p className="text-xs text-muted-foreground">Aucun membre</p>
+                )}
+                <ul className="space-y-1.5">
+                  {members.map((m) => {
+                    const checked = assignees.includes(m.userId)
+                    return (
+                      <li key={m.userId}>
+                        <label className="flex items-center gap-2 cursor-pointer group">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleAssignee(m.userId)}
+                            className="rounded border-border"
+                          />
+                          <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-xs font-medium text-primary shrink-0">
+                            {m.name.charAt(0).toUpperCase()}
+                          </div>
+                          <span className={cn('text-sm truncate', checked && 'font-medium')}>
+                            {m.name}
+                          </span>
+                        </label>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          {/* Footer */}
+          <div className="flex items-center justify-between px-6 py-4 border-t border-border">
+            <button
+              type="button"
+              onClick={handleDelete}
+              disabled={deleteCard.isPending}
+              className="text-sm text-destructive hover:text-destructive/80 transition-colors disabled:opacity-50"
+            >
+              Supprimer
+            </button>
+
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-1.5 text-sm rounded-md border border-border hover:bg-muted transition-colors"
+              >
+                Annuler
+              </button>
+              <button
+                type="submit"
+                disabled={!hasChanges || updateCard.isPending}
+                className="px-4 py-1.5 text-sm rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
+              >
+                {updateCard.isPending ? 'Enregistrement…' : 'Enregistrer'}
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}
+
+// ── ChecklistItemRow ──────────────────────────────────────────────────────────
+
+function ChecklistItemRow({ item, members, onChange, onRemove }: {
+  item: ChecklistItemDTO
+  members: BoardMemberInfo[]
+  onChange: (changes: Partial<ChecklistItemDTO>) => void
+  onRemove: () => void
+}) {
+  const [showAssign, setShowAssign] = useState(false)
+  const assignedMember = members.find((m) => m.userId === item.assigneeId)
+
+  return (
+    <div className={cn(
+      'flex items-start gap-2 group/item rounded-md px-2 py-1.5 -mx-2 transition-colors hover:bg-muted/60',
+      item.isDone && 'opacity-60'
+    )}>
+      {/* Checkbox */}
+      <input
+        type="checkbox"
+        checked={item.isDone}
+        onChange={() => onChange({ isDone: !item.isDone })}
+        className="mt-1 rounded border-border shrink-0"
+      />
+
+      {/* Text */}
+      <input
+        type="text"
+        value={item.text}
+        onChange={(e) => onChange({ text: e.target.value })}
+        placeholder="Élément…"
+        className={cn(
+          'flex-1 text-sm bg-transparent focus:outline-none focus:ring-1 focus:ring-ring rounded px-1',
+          item.isDone && 'line-through text-muted-foreground'
+        )}
+      />
+
+      {/* Assignee selector */}
+      <div className="relative shrink-0">
+        <button
+          type="button"
+          onClick={() => setShowAssign((v) => !v)}
+          className={cn(
+            'h-6 rounded-full flex items-center gap-1 transition-colors text-xs',
+            assignedMember
+              ? 'bg-primary/15 text-primary px-2'
+              : 'text-muted-foreground opacity-0 group-hover/item:opacity-100 hover:text-foreground px-1'
+          )}
+          title="Assigner à un membre"
+        >
+          {assignedMember ? (
+            <>
+              <span className="w-4 h-4 rounded-full bg-primary/20 flex items-center justify-center text-[9px] font-bold text-primary shrink-0">
+                {assignedMember.name.charAt(0).toUpperCase()}
+              </span>
+              <span className="hidden sm:inline max-w-[60px] truncate">{assignedMember.name.split(' ')[0]}</span>
+            </>
+          ) : (
+            <UserCircle className="h-4 w-4" />
+          )}
+        </button>
+
+        {showAssign && (
+          <div className="absolute right-0 top-full mt-1 w-44 bg-card border border-border rounded-lg shadow-xl z-50 py-1 max-h-48 overflow-y-auto">
+            <button
+              type="button"
+              onClick={() => { onChange({ assigneeId: undefined }); setShowAssign(false) }}
+              className="w-full text-left px-3 py-1.5 text-xs text-muted-foreground hover:bg-muted transition-colors"
+            >
+              — Aucun
+            </button>
+            {members.map((m) => (
+              <button
+                key={m.userId}
+                type="button"
+                onClick={() => { onChange({ assigneeId: m.userId }); setShowAssign(false) }}
+                className={cn(
+                  'w-full text-left px-3 py-1.5 text-xs hover:bg-muted transition-colors flex items-center gap-2',
+                  item.assigneeId === m.userId && 'bg-primary/10 text-primary font-medium'
+                )}
+              >
+                <div className="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center text-[9px] font-bold text-primary shrink-0">
+                  {m.name.charAt(0).toUpperCase()}
+                </div>
+                <span className="truncate">{m.name}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Remove */}
+      <button
+        type="button"
+        onClick={onRemove}
+        className="text-muted-foreground opacity-0 group-hover/item:opacity-100 hover:text-destructive transition-all shrink-0 mt-0.5"
+        title="Supprimer cet item"
+      >
+        <X className="h-3.5 w-3.5" />
+      </button>
+    </div>
+  )
+}

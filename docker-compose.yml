@@ -1,0 +1,28 @@
+version: '3.9'
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: taskflow-frontend
+    ports:
+      - '5173:5173'
+    env_file:
+      - .env
+    environment:
+      # BACKEND_URL est lu par vite.config.ts côté serveur (proxy) — jamais exposé au navigateur.
+      # host.docker.internal pointe vers la machine hôte depuis le conteneur.
+      - BACKEND_URL=http://host.docker.internal:3000
+      # VITE_API_URL reste vide : axios utilise des URL relatives (/api/...) proxiées par Vite.
+      - VITE_API_URL=
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    volumes:
+      # Hot-reload : synchronise les sources en temps réel
+      - ./client:/app/client
+      - ./public:/app/public
+      - ./index.html:/app/index.html
+      # Evite d'écraser node_modules du conteneur avec celui de l'hôte
+      - /app/node_modules
+    restart: unless-stopped
