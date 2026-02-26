@@ -34,6 +34,9 @@ export default function SignupPage() {
     setError,
   } = useForm<SignupForm>({
     resolver: zodResolver(SignupSchema),
+    defaultValues: {
+      email: searchParams.get('email') ?? '',
+    },
   })
 
   async function onSubmit(data: SignupForm) {
