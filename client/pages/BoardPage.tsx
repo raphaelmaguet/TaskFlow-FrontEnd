@@ -1,4 +1,5 @@
 import { useParams, useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useBoard } from '@/hooks/useBoards'
 import { useBoardStore } from '@/stores/boardStore'
 import { useAuth } from '@/lib/authContext'
@@ -10,6 +11,7 @@ import CardModal from '@/components/boards/CardModal'
 import type { CardDTO } from '@/types/api'
 
 export default function BoardPage() {
+  const { t } = useTranslation()
   const { boardId } = useParams<{ boardId: string }>()
   const { user } = useAuth()
   const { data: board, isLoading, isError } = useBoard(boardId)
@@ -55,7 +57,7 @@ export default function BoardPage() {
       <div className="flex flex-col h-full">
         <div className="h-14 bg-muted animate-pulse" />
         <div className="flex-1 flex items-center justify-center text-muted-foreground text-sm">
-          Chargement du board…
+          {t('board.loading')}
         </div>
       </div>
     )
@@ -66,9 +68,9 @@ export default function BoardPage() {
       <div className="flex flex-col h-full">
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center space-y-2">
-            <p className="font-semibold text-destructive">Board introuvable</p>
+            <p className="font-semibold text-destructive">{t('board.notFound')}</p>
             <p className="text-sm text-muted-foreground">
-              Ce board n'existe pas ou vous n'y avez pas accès.
+              {t('board.notFoundDetail')}
             </p>
           </div>
         </div>

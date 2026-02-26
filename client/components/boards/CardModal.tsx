@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { X, UserCircle, Plus, Eye, EyeOff, Trash2, ListChecks } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { useUpdateCard, useDeleteCard } from '@/hooks/useCards'
 import { useBoardMembers, type BoardMemberInfo } from '@/hooks/useBoards'
@@ -18,7 +19,7 @@ const LABEL_COLORS = [
 // ── Schema ────────────────────────────────────────────────────────────────────
 
 const CardFormSchema = z.object({
-  title: z.string().min(1, 'Le titre est requis').max(200),
+  title: z.string().min(1).max(200),
   description: z.string().max(5000).optional().default(''),
   startDate: z.string().optional().default(''),
   deadline: z.string().optional().default(''),
@@ -37,6 +38,7 @@ interface CardModalProps {
 // ── Component ─────────────────────────────────────────────────────────────────
 
 export default function CardModal({ card, boardId, onClose }: CardModalProps) {
+  const { t } = useTranslation()
   const updateCard = useUpdateCard()
   const deleteCard = useDeleteCard()
   const { data: members = [] } = useBoardMembers(boardId)
@@ -96,7 +98,7 @@ export default function CardModal({ card, boardId, onClose }: CardModalProps) {
   }
 
   async function handleDelete() {
-    if (!confirm(`Supprimer la carte « ${card.title} » ?`)) return
+    if (!confirm(t('card.deleteConfirm'))) return
     await deleteCard.mutateAsync({ boardId, cardId: card.id, columnId: card.columnId })
     onClose()
   }
@@ -172,7 +174,7 @@ export default function CardModal({ card, boardId, onClose }: CardModalProps) {
           <div className="flex items-start gap-3 p-4 sm:p-6 pb-4 border-b border-border shrink-0">
             <div className="flex-1 space-y-1">
               <label htmlFor="card-title" className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                Titre
+                {card.title ? '' : t('card.description')}
               </label>
               <input
                 id="card-title"
@@ -205,23 +207,22 @@ export default function CardModal({ card, boardId, onClose }: CardModalProps) {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <ListChecks className="h-4 w-4 text-primary" />
-                      <p className="text-sm font-semibold">Planificateur</p>
+                      <p className="text-sm font-semibold">{t('card.planner')}</p>
                     </div>
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
                         onClick={() => setHideDone((v) => !v)}
                         className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors px-2 py-1 rounded hover:bg-muted"
-                        title={hideDone ? 'Afficher les éléments terminés' : 'Masquer les éléments terminés'}
+                        title={hideDone ? t('card.planner') : t('card.planner')}
                       >
                         {hideDone ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-                        {hideDone ? 'Afficher' : 'Masquer'} terminés
                       </button>
                       <button
                         type="button"
                         onClick={removePlanificateur}
                         className="flex items-center gap-1 text-xs text-destructive hover:text-destructive/80 transition-colors px-2 py-1 rounded hover:bg-destructive/10"
-                        title="Supprimer le planificateur"
+                        title={t('common.delete')}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -267,7 +268,7 @@ export default function CardModal({ card, boardId, onClose }: CardModalProps) {
                     className="flex items-center gap-1.5 text-sm text-primary hover:text-primary/80 transition-colors pt-1"
                   >
                     <Plus className="h-4 w-4" />
-                    Ajouter un élément
+                    {t('card.checklistAdd')}
                   </button>
                 </div>
               )}
@@ -280,19 +281,19 @@ export default function CardModal({ card, boardId, onClose }: CardModalProps) {
                   className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground border border-dashed border-border rounded-lg px-4 py-2.5 w-full hover:bg-muted/50 transition-colors"
                 >
                   <ListChecks className="h-4 w-4" />
-                  Ajouter un planificateur
+                  {t('card.planner')}
                 </button>
               )}
 
               {/* Description */}
               <div className="space-y-1.5">
                 <label htmlFor="card-desc" className="text-sm font-medium">
-                  Description
+                  {t('card.description')}
                 </label>
                 <textarea
                   id="card-desc"
                   rows={5}
-                  placeholder="Ajoutez une description…"
+                  placeholder={t('card.descriptionPlaceholder')}
                   {...register('description')}
                   className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring resize-none"
                 />
@@ -300,7 +301,7 @@ export default function CardModal({ card, boardId, onClose }: CardModalProps) {
 
               {/* Labels */}
               <div className="space-y-2">
-                <p className="text-sm font-medium">Labels</p>
+                <p className="text-sm font-medium">{t('card.labels')}</p>
                 {labels.length > 0 && (
                   <div className="flex flex-wrap gap-1.5">
                     {labels.map((label, i) => (
@@ -346,7 +347,7 @@ export default function CardModal({ card, boardId, onClose }: CardModalProps) {
                         addLabel()
                       }
                     }}
-                    placeholder="Nouveau label…"
+                    placeholder={t('card.newLabelPlaceholder')}
                     className="flex-1 min-w-0 text-sm border rounded px-2 py-1 bg-background focus:outline-none focus:ring-2 focus:ring-ring"
                   />
                   <button
@@ -378,7 +379,7 @@ export default function CardModal({ card, boardId, onClose }: CardModalProps) {
               {/* Deadline */}
               <div className="space-y-1.5">
                 <label htmlFor="card-deadline" className="text-sm font-medium">
-                  Échéance
+                  {t('card.dueDate')}
                 </label>
                 <input
                   id="card-deadline"
@@ -390,9 +391,9 @@ export default function CardModal({ card, boardId, onClose }: CardModalProps) {
 
               {/* Assignees */}
               <div className="space-y-1.5">
-                <p className="text-sm font-medium">Assignés</p>
+                <p className="text-sm font-medium">{t('card.assignees')}</p>
                 {members.length === 0 && (
-                  <p className="text-xs text-muted-foreground">Aucun membre</p>
+                  <p className="text-xs text-muted-foreground">{t('board.members')}</p>
                 )}
                 <ul className="space-y-1.5">
                   {members.map((m) => {
@@ -429,7 +430,7 @@ export default function CardModal({ card, boardId, onClose }: CardModalProps) {
               disabled={deleteCard.isPending}
               className="text-sm text-destructive hover:text-destructive/80 transition-colors disabled:opacity-50"
             >
-              Supprimer
+              {t('common.delete')}
             </button>
 
             <div className="flex items-center gap-3">
@@ -438,14 +439,14 @@ export default function CardModal({ card, boardId, onClose }: CardModalProps) {
                 onClick={onClose}
                 className="px-4 py-1.5 text-sm rounded-md border border-border hover:bg-muted transition-colors"
               >
-                Annuler
+                {t('common.cancel')}
               </button>
               <button
                 type="submit"
                 disabled={!hasChanges || updateCard.isPending}
                 className="px-4 py-1.5 text-sm rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
               >
-                {updateCard.isPending ? 'Enregistrement…' : 'Enregistrer'}
+                {updateCard.isPending ? t('card.saving') : t('card.save')}
               </button>
             </div>
           </div>
@@ -463,6 +464,7 @@ function ChecklistItemRow({ item, members, onChange, onRemove }: {
   onChange: (changes: Partial<ChecklistItemDTO>) => void
   onRemove: () => void
 }) {
+  const { t } = useTranslation()
   const [showAssign, setShowAssign] = useState(false)
   const assignedMember = members.find((m) => m.userId === item.assigneeId)
 
@@ -502,7 +504,7 @@ function ChecklistItemRow({ item, members, onChange, onRemove }: {
               ? 'bg-primary/15 text-primary px-2'
               : 'text-muted-foreground opacity-0 group-hover/item:opacity-100 hover:text-foreground px-1'
           )}
-          title="Assigner à un membre"
+          title={t('card.assign')}
         >
           {assignedMember ? (
             <>
@@ -550,7 +552,7 @@ function ChecklistItemRow({ item, members, onChange, onRemove }: {
         type="button"
         onClick={onRemove}
         className="text-muted-foreground opacity-0 group-hover/item:opacity-100 hover:text-destructive transition-all shrink-0 mt-0.5"
-        title="Supprimer cet item"
+        title={t('common.delete')}
       >
         <X className="h-3.5 w-3.5" />
       </button>

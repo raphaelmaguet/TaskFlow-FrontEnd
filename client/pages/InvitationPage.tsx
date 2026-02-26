@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 import api from '@/lib/api'
 import { useAuth } from '@/lib/authContext'
 
@@ -13,6 +14,7 @@ interface InvitationInfo {
 }
 
 export default function InvitationPage() {
+  const { t } = useTranslation()
   const { token } = useParams<{ token: string }>()
   const { session, loading: authLoading } = useAuth()
   const navigate = useNavigate()
@@ -40,10 +42,10 @@ export default function InvitationPage() {
     setAccepting(true)
     try {
       const { data } = await api.post(`/api/invitations/${token}/accept`)
-      toast.success(`Vous avez rejoint "${info?.boardTitle}"`)
+      toast.success(t('invitation.joinedBoard', { title: info?.boardTitle }))
       navigate(`/board/${data.boardId}`, { replace: true })
     } catch {
-      toast.error('Impossible d\'accepter l\'invitation — réessayez')
+      toast.error(t('invitation.acceptError'))
     } finally {
       setAccepting(false)
     }
@@ -60,10 +62,10 @@ export default function InvitationPage() {
   if (status === 'expired') {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen gap-4 p-8 text-center">
-        <h1 className="text-2xl font-bold">Invitation expirée</h1>
-        <p className="text-muted-foreground">Ce lien n'est plus valide (durée de vie : 7 jours).</p>
+        <h1 className="text-2xl font-bold">{t('invitation.expiredTitle')}</h1>
+        <p className="text-muted-foreground">{t('invitation.expiredMessage')}</p>
         <Link to="/signup" className="text-primary hover:underline text-sm">
-          Créer un compte
+          {t('invitation.createAccount')}
         </Link>
       </div>
     )
@@ -72,10 +74,10 @@ export default function InvitationPage() {
   if (status === 'invalid' || !info) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen gap-4 p-8 text-center">
-        <h1 className="text-2xl font-bold">Invitation introuvable</h1>
-        <p className="text-muted-foreground">Ce lien d'invitation est invalide ou a déjà été utilisé.</p>
+        <h1 className="text-2xl font-bold">{t('invitation.invalidTitle')}</h1>
+        <p className="text-muted-foreground">{t('invitation.invalidMessage')}</p>
         <Link to="/" className="text-primary hover:underline text-sm">
-          Retour à l'accueil
+          {t('invitation.backHome')}
         </Link>
       </div>
     )
@@ -86,34 +88,32 @@ export default function InvitationPage() {
       <div className="w-full max-w-sm space-y-6 text-center">
         <div>
           <p className="text-sm text-muted-foreground">
-            <strong>{info.invitedBy}</strong> vous invite à rejoindre
+            {t('invitation.invitedBy', { name: info.invitedBy })}
           </p>
           <h1 className="text-2xl font-bold mt-1">{info.boardTitle}</h1>
         </div>
 
         {session ? (
-          // Utilisateur connecté — acceptation directe
           <button
             onClick={handleAccept}
             disabled={accepting}
             className="w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
           >
-            {accepting ? 'Rejoindre…' : 'Rejoindre le board'}
+            {accepting ? t('invitation.joining') : t('invitation.joinBoard')}
           </button>
         ) : (
-          // Utilisateur non connecté — rediriger vers auth avec contexte
           <div className="space-y-3">
             <Link
               to={`/signup?redirect=${encodeURIComponent(`/invitation/${token}`)}`}
               className="block w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 transition-opacity text-center"
             >
-              Créer un compte pour rejoindre
+              {t('invitation.signupToJoin')}
             </Link>
             <Link
               to={`/login?redirect=${encodeURIComponent(`/invitation/${token}`)}`}
               className="block w-full rounded-md border border-border px-4 py-2 text-sm font-medium hover:bg-muted transition-colors text-center"
             >
-              J'ai déjà un compte
+              {t('invitation.alreadyHaveAccount')}
             </Link>
           </div>
         )}

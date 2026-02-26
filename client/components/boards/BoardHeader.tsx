@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -20,7 +21,7 @@ import BoardSettingsPanel from './BoardSettingsPanel'
 const TitleSchema = z.object({ title: z.string().min(1).max(100) })
 type TitleForm = z.infer<typeof TitleSchema>
 
-const InviteSchema = z.object({ email: z.string().email('Email invalide') })
+const InviteSchema = z.object({ email: z.string().email() })
 type InviteForm = z.infer<typeof InviteSchema>
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -30,6 +31,7 @@ interface BoardHeaderProps {
 }
 
 export default function BoardHeader({ board }: BoardHeaderProps) {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { user } = useAuth()
   const isOwner = user?.supabaseId === board.ownerId
@@ -73,7 +75,7 @@ export default function BoardHeader({ board }: BoardHeaderProps) {
   }
 
   async function handleArchive() {
-    if (!confirm(`Archiver le board « ${board.title} » ?`)) return
+    if (!confirm(t('board.archiveConfirm', { title: board.title }))) return
     await deleteBoard.mutateAsync(board.id)
     navigate('/dashboard')
   }
@@ -128,7 +130,7 @@ export default function BoardHeader({ board }: BoardHeaderProps) {
               isOwner && 'cursor-pointer hover:bg-black/20 rounded px-2 py-0.5 -mx-2 transition-colors'
             )}
             onClick={() => isOwner && setEditingTitle(true)}
-            title={isOwner ? 'Cliquez pour modifier le titre' : undefined}
+            title={isOwner ? t('board.editTitle') : undefined}
           >
             {board.title}
           </h1>
@@ -164,7 +166,7 @@ export default function BoardHeader({ board }: BoardHeaderProps) {
           }}
           className="text-xs sm:text-sm text-white/90 hover:text-white bg-black/25 hover:bg-black/40 rounded-md px-2 sm:px-3 py-1.5 transition-colors"
         >
-          Inviter
+          {t('board.invite')}
         </button>
 
         {/* Bouton Archiver (owner seulement) */}
@@ -174,7 +176,7 @@ export default function BoardHeader({ board }: BoardHeaderProps) {
             disabled={deleteBoard.isPending}
             className="text-xs sm:text-sm text-white/90 hover:text-white bg-black/25 hover:bg-black/40 rounded-md px-2 sm:px-3 py-1.5 transition-colors disabled:opacity-50"
           >
-            Archiver
+            {t('board.archive')}
           </button>
         )}
 
@@ -188,7 +190,7 @@ export default function BoardHeader({ board }: BoardHeaderProps) {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
-            <span className="hidden sm:inline">Paramètres</span>
+            <span className="hidden sm:inline">{t('board.settings')}</span>
           </button>
         )}
       </div>
@@ -197,7 +199,7 @@ export default function BoardHeader({ board }: BoardHeaderProps) {
       {showMembers && (
         <div className="absolute top-full right-4 mt-1 z-50 w-72 bg-card rounded-lg shadow-xl border border-border p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold">Membres</h3>
+            <h3 className="text-sm font-semibold">{t('board.members')}</h3>
             <button
               onClick={() => setShowMembers(false)}
               className="text-muted-foreground hover:text-foreground transition-colors text-lg leading-none"
@@ -206,7 +208,7 @@ export default function BoardHeader({ board }: BoardHeaderProps) {
             </button>
           </div>
           {membersLoading ? (
-            <p className="text-sm text-muted-foreground">Chargement…</p>
+            <p className="text-sm text-muted-foreground">{t('board.membersLoading')}</p>
           ) : (
             <ul className="space-y-2">
               {members.map((m) => (
@@ -229,14 +231,14 @@ export default function BoardHeader({ board }: BoardHeaderProps) {
                           : 'bg-muted text-muted-foreground'
                       )}
                     >
-                      {m.role === 'owner' ? 'Propriétaire' : 'Membre'}
+                      {m.role === 'owner' ? t('board.ownerRole') : t('board.memberRole')}
                     </span>
                     {isOwner && m.role !== 'owner' && (
                       <button
                         onClick={() => removeMember.mutate(m.userId)}
                         disabled={removeMember.isPending}
                         className="text-xs text-destructive hover:text-destructive/80 transition-colors"
-                        title="Retirer"
+                        title={t('board.removeMember')}
                       >
                         ×
                       </button>
@@ -253,7 +255,7 @@ export default function BoardHeader({ board }: BoardHeaderProps) {
       {showInvite && (
         <div className="absolute top-full right-4 mt-1 z-50 w-72 bg-card rounded-lg shadow-xl border border-border p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold">Inviter par email</h3>
+            <h3 className="text-sm font-semibold">{t('board.inviteByEmail')}</h3>
             <button
               onClick={() => setShowInvite(false)}
               className="text-muted-foreground hover:text-foreground transition-colors text-lg leading-none"
@@ -285,7 +287,7 @@ export default function BoardHeader({ board }: BoardHeaderProps) {
               disabled={createInvitation.isPending}
               className="w-full px-3 py-2 text-sm rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
             >
-              {createInvitation.isPending ? 'Envoi…' : "Envoyer l'invitation"}
+              {createInvitation.isPending ? t('board.inviteSending') : t('board.inviteSend')}
             </button>
           </form>
         </div>

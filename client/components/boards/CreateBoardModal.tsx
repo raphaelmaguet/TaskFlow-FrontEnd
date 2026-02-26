@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { X, Building2, Lock, ChevronDown, Search, Loader2, ImageIcon } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { useCreateBoard } from '@/hooks/useBoards'
 import { usePexels, type PexelsPhoto } from '@/hooks/usePexels'
@@ -51,7 +52,7 @@ type BgSelection =
 // ── Schema ────────────────────────────────────────────────────────────────────
 
 const Schema = z.object({
-  title: z.string().min(1, 'Le titre du board est requis').max(100, 'Titre trop long'),
+  title: z.string().min(1).max(100),
   workspace: z.string().default('Mon espace de travail'),
   visibility: z.enum(['private', 'workspace', 'public']).default('private'),
 })
@@ -69,6 +70,7 @@ interface CreateBoardModalProps {
 }
 
 export default function CreateBoardModal({ onClose }: CreateBoardModalProps) {
+  const { t } = useTranslation()
   const createBoard = useCreateBoard()
   const dialogRef = useRef<HTMLDivElement>(null)
 
@@ -198,7 +200,7 @@ export default function CreateBoardModal({ onClose }: CreateBoardModalProps) {
               Aperçu du board
               {bgSelection.mode === 'pexels' && (
                 <span className="block text-[10px] text-slate-500 mt-0.5">
-                  Photo par {bgSelection.photographer} — Pexels
+                  {t('createBoard.photoBy', { photographer: bgSelection.photographer })}
                 </span>
               )}
             </p>
@@ -212,7 +214,7 @@ export default function CreateBoardModal({ onClose }: CreateBoardModalProps) {
                   ? 'bg-[#233648] text-white'
                   : 'text-slate-400 hover:text-white'
               )}>
-              Couleurs
+              {t('createBoard.colors')}
             </button>
             <button type="button" onClick={() => setBgTab('photos')}
               className={cn('flex-1 py-1.5 text-xs font-semibold rounded-md transition-colors flex items-center justify-center gap-1',
@@ -220,14 +222,14 @@ export default function CreateBoardModal({ onClose }: CreateBoardModalProps) {
                   ? 'bg-[#233648] text-white'
                   : 'text-slate-400 hover:text-white'
               )}>
-              <ImageIcon className="h-3 w-3" />Photos
+              <ImageIcon className="h-3 w-3" />{t('createBoard.photos')}
             </button>
           </div>
 
           {/* ── Onglet Presets ──────────────────────────────────────────────── */}
           {bgTab === 'presets' && (
             <div className="flex flex-col gap-4">
-              <p className="text-sm font-semibold text-slate-300">Arrière-plan</p>
+              <p className="text-sm font-semibold text-slate-300">{t('createBoard.background')}</p>
 
               {/* Gradients (4 vignettes) */}
               <div className="grid grid-cols-4 gap-2">
@@ -277,7 +279,7 @@ export default function CreateBoardModal({ onClose }: CreateBoardModalProps) {
                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
                 <input
                   type="text"
-                  placeholder="Rechercher une photo…"
+                  placeholder={t('createBoard.searchPhotos')}
                   value={pexelsQuery}
                   onChange={(e) => setPexelsQuery(e.target.value)}
                   className="w-full bg-[#111a22] border border-slate-600 rounded-lg py-2 pl-8 pr-3 text-sm text-white placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
@@ -340,14 +342,14 @@ export default function CreateBoardModal({ onClose }: CreateBoardModalProps) {
 
                 {!pexelsLoading && photos.length === 0 && (
                   <p className="col-span-3 text-xs text-slate-500 text-center py-6">
-                    {debouncedQuery ? 'Aucun résultat' : 'Chargement…'}
+                    {debouncedQuery ? t('common.noResults') : t('common.loading')}
                   </p>
                 )}
               </div>
 
               {/* Attribution Pexels */}
               <p className="text-[10px] text-slate-500 text-center">
-                Photos fournies par <a href="https://www.pexels.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-slate-300">Pexels</a>
+                {t('createBoard.pexelsAttrib')} <a href="https://www.pexels.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-slate-300">Pexels</a>
               </p>
             </div>
           )}
@@ -367,7 +369,7 @@ export default function CreateBoardModal({ onClose }: CreateBoardModalProps) {
           </button>
 
           <h2 id="create-board-title" className="text-2xl font-bold text-white mb-6">
-            Créer un board
+            {t('createBoard.title')}
           </h2>
 
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6 flex-1">
@@ -375,13 +377,13 @@ export default function CreateBoardModal({ onClose }: CreateBoardModalProps) {
             {/* Titre du board */}
             <div>
               <label htmlFor="board-title" className="block text-sm font-medium text-slate-300 mb-2">
-                Titre du board <span className="text-red-400">*</span>
+                {t('createBoard.boardTitle')} <span className="text-red-400">*</span>
               </label>
               <input
                 id="board-title"
                 type="text"
                 autoComplete="off"
-                placeholder="Ex : Refonte Web Q4"
+                placeholder={t('createBoard.boardTitlePlaceholder')}
                 {...register('title')}
                 className={cn(
                   'w-full bg-[#111a22] border rounded-lg py-2.5 px-3 text-white placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none text-sm',
@@ -396,7 +398,7 @@ export default function CreateBoardModal({ onClose }: CreateBoardModalProps) {
             {/* Workspace */}
             <div>
               <label htmlFor="board-workspace" className="block text-sm font-medium text-slate-300 mb-2">
-                Espace de travail
+                {t('createBoard.workspace')}
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -407,9 +409,9 @@ export default function CreateBoardModal({ onClose }: CreateBoardModalProps) {
                   {...register('workspace')}
                   className="w-full bg-[#111a22] border border-slate-600 rounded-lg py-2.5 pl-10 pr-10 text-white focus:ring-2 focus:ring-primary focus:border-transparent appearance-none cursor-pointer transition-all hover:bg-[#15202b] text-sm outline-none"
                 >
-                  <option value="Mon espace de travail">Mon espace de travail</option>
-                  <option value="Équipe Marketing">Équipe Marketing</option>
-                  <option value="Projets personnels">Projets personnels</option>
+                  <option value="Mon espace de travail">{t('createBoard.myWorkspace')}</option>
+                  <option value="Équipe Marketing">{t('createBoard.teamMarketing')}</option>
+                  <option value="Projets personnels">{t('createBoard.personalProjects')}</option>
                 </select>
                 <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
                   <ChevronDown className="h-4 w-4 text-slate-400" />
@@ -420,7 +422,7 @@ export default function CreateBoardModal({ onClose }: CreateBoardModalProps) {
             {/* Visibilité */}
             <div>
               <label htmlFor="board-visibility" className="block text-sm font-medium text-slate-300 mb-2">
-                Visibilité
+                {t('createBoard.visibility')}
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -431,16 +433,16 @@ export default function CreateBoardModal({ onClose }: CreateBoardModalProps) {
                   {...register('visibility')}
                   className="w-full bg-[#111a22] border border-slate-600 rounded-lg py-2.5 pl-10 pr-10 text-white focus:ring-2 focus:ring-primary focus:border-transparent appearance-none cursor-pointer transition-all hover:bg-[#15202b] text-sm outline-none"
                 >
-                  <option value="private">Privé</option>
-                  <option value="workspace">Espace de travail</option>
-                  <option value="public">Public</option>
+                  <option value="private">{t('createBoard.private')}</option>
+                  <option value="workspace">{t('createBoard.workspaceVis')}</option>
+                  <option value="public">{t('createBoard.public')}</option>
                 </select>
                 <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
                   <ChevronDown className="h-4 w-4 text-slate-400" />
                 </div>
               </div>
               <p className="text-xs text-slate-400 mt-2 ml-1">
-                Seuls les membres du board peuvent voir et modifier ce board.
+                {t('createBoard.visibilityHint')}
               </p>
             </div>
 
@@ -454,14 +456,14 @@ export default function CreateBoardModal({ onClose }: CreateBoardModalProps) {
                 onClick={onClose}
                 className="text-sm font-medium text-slate-400 hover:text-white transition-colors px-3 py-2 rounded hover:bg-white/5"
               >
-                Annuler
+                {t('common.cancel')}
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting || createBoard.isPending}
                 className="bg-primary hover:bg-primary/90 text-white text-sm font-semibold py-2 px-6 rounded-lg shadow-lg shadow-primary/20 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
               >
-                {createBoard.isPending ? 'Création…' : 'Créer'}
+                {createBoard.isPending ? t('createBoard.creating') : t('createBoard.create')}
               </button>
             </div>
           </form>

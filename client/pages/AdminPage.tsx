@@ -4,11 +4,12 @@
  */
 import { useState, useEffect, useId } from 'react'
 import { format } from 'date-fns'
-import { fr } from 'date-fns/locale'
+import { fr, enUS, es } from 'date-fns/locale'
 import {
   Search, ShieldCheck, ShieldOff, UserCheck, UserX,
   ChevronLeft, ChevronRight, Loader2, Crown,
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/lib/authContext'
 import { useAdminUsers, useUpdateAdminUser } from '@/hooks/useAdmin'
@@ -49,6 +50,8 @@ function SkeletonRow() {
 // ── Composant principal ───────────────────────────────────────────────────────
 
 export default function AdminPage() {
+  const { t, i18n } = useTranslation()
+  const dateFnsLocale = i18n.language === 'es' ? es : i18n.language === 'en' ? enUS : fr
   const { user: me } = useAuth()
   const searchId = useId()
 
@@ -111,11 +114,11 @@ export default function AdminPage() {
       {/* ── En-tête ─────────────────────────────────────────────────────────── */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold">Administration</h1>
+          <h1 className="text-xl font-bold">{t('admin.title')}</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Gestion des comptes utilisateurs
+            {t('admin.subtitle')}
             {data && (
-              <span className="ml-1 text-muted-foreground/70">— {total} compte{total > 1 ? 's' : ''}</span>
+              <span className="ml-1 text-muted-foreground/70">{t('admin.accounts', { count: total })}</span>
             )}
           </p>
         </div>
@@ -127,7 +130,7 @@ export default function AdminPage() {
           <input
             id={searchId}
             type="search"
-            placeholder="Nom ou email…"
+            placeholder={t('admin.searchPlaceholder')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-8 pr-3 py-1.5 text-sm rounded-md border border-input bg-background focus:outline-none focus:ring-2 focus:ring-ring"
@@ -143,13 +146,13 @@ export default function AdminPage() {
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-muted-foreground text-xs uppercase tracking-wide">
             <tr>
-              <th className="px-4 py-2.5 text-left font-medium">Utilisateur</th>
-              <th className="px-4 py-2.5 text-left font-medium">Email</th>
-              <th className="px-4 py-2.5 text-left font-medium">Plan</th>
-              <th className="px-4 py-2.5 text-left font-medium">Statut</th>
-              <th className="px-4 py-2.5 text-left font-medium">Rôle</th>
-              <th className="px-4 py-2.5 text-left font-medium">Inscrit le</th>
-              <th className="px-4 py-2.5 text-left font-medium">Actions</th>
+              <th className="px-4 py-2.5 text-left font-medium">{t('admin.user')}</th>
+              <th className="px-4 py-2.5 text-left font-medium">{t('admin.emailCol')}</th>
+              <th className="px-4 py-2.5 text-left font-medium">{t('admin.plan')}</th>
+              <th className="px-4 py-2.5 text-left font-medium">{t('admin.status')}</th>
+              <th className="px-4 py-2.5 text-left font-medium">{t('admin.role')}</th>
+              <th className="px-4 py-2.5 text-left font-medium">{t('admin.registeredAt')}</th>
+              <th className="px-4 py-2.5 text-left font-medium">{t('admin.actions')}</th>
             </tr>
           </thead>
           <tbody>
@@ -160,7 +163,7 @@ export default function AdminPage() {
             {!isLoading && users.length === 0 && (
               <tr>
                 <td colSpan={7} className="px-4 py-12 text-center text-muted-foreground">
-                  {debouncedSearch ? `Aucun résultat pour « ${debouncedSearch} »` : 'Aucun utilisateur'}
+                  {debouncedSearch ? t('admin.noResults', { search: debouncedSearch }) : t('admin.noUsers')}
                 </td>
               </tr>
             )}
@@ -186,9 +189,9 @@ export default function AdminPage() {
                       <div className="h-7 w-7 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-semibold shrink-0 select-none">
                         {user.name?.charAt(0)?.toUpperCase() ?? '?'}
                       </div>
-                      <span className="font-medium truncate max-w-[120px]">{user.name || '(sans nom)'}</span>
+                      <span className="font-medium truncate max-w-[120px]">{user.name || t('admin.noName')}</span>
                       {isMe && (
-                        <span className="text-[10px] text-muted-foreground">(vous)</span>
+                        <span className="text-[10px] text-muted-foreground">{t('admin.you')}</span>
                       )}
                     </div>
                   </td>
@@ -216,7 +219,7 @@ export default function AdminPage() {
                   {/* Statut actif */}
                   <td className="px-4 py-3">
                     <Badge variant={user.isActive ? 'green' : 'red'}>
-                      {user.isActive ? 'Actif' : 'Inactif'}
+                      {user.isActive ? t('admin.active') : t('admin.inactive')}
                     </Badge>
                   </td>
 
@@ -224,16 +227,16 @@ export default function AdminPage() {
                   <td className="px-4 py-3">
                     <Badge variant={user.isAdmin ? 'blue' : 'gray'}>
                       {user.isAdmin ? (
-                        <><ShieldCheck className="h-2.5 w-2.5" />Admin</>
+                        <><ShieldCheck className="h-2.5 w-2.5" />{t('admin.adminRole')}</>
                       ) : (
-                        'Membre'
+                        t('admin.userRole')
                       )}
                     </Badge>
                   </td>
 
                   {/* Date inscription */}
                   <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">
-                    {format(new Date(user.createdAt), 'd MMM yyyy', { locale: fr })}
+                    {format(new Date(user.createdAt), 'd MMM yyyy', { locale: dateFnsLocale })}
                   </td>
 
                   {/* Actions */}
@@ -241,18 +244,18 @@ export default function AdminPage() {
                     {showConfirm ? (
                       /* Confirmation inline retrait admin */
                       <div className="flex items-center gap-2 text-xs">
-                        <span className="text-destructive font-medium">Confirmer ?</span>
+                        <span className="text-destructive font-medium">{t('admin.confirmRemove')}</span>
                         <button
                           onClick={() => confirmRemoveAdmin(user)}
                           className="px-2 py-0.5 rounded bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors"
                         >
-                          Oui
+                          {t('admin.confirm')}
                         </button>
                         <button
                           onClick={() => setConfirmAdminOff(null)}
                           className="px-2 py-0.5 rounded bg-muted hover:bg-muted/70 transition-colors"
                         >
-                          Non
+                          {t('admin.cancel')}
                         </button>
                       </div>
                     ) : (
@@ -261,7 +264,7 @@ export default function AdminPage() {
                         <button
                           onClick={() => toggleActive(user)}
                           disabled={pending || updateUser.isPending}
-                          title={user.isActive ? 'Désactiver le compte' : 'Activer le compte'}
+                          title={user.isActive ? t('admin.deactivateTitle') : t('admin.activateTitle')}
                           className={cn(
                             'inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50 disabled:cursor-not-allowed',
                             user.isActive
@@ -270,22 +273,22 @@ export default function AdminPage() {
                           )}
                         >
                           {user.isActive ? (
-                            <><UserX className="h-3 w-3" />Désactiver</>
+                            <><UserX className="h-3 w-3" />{t('admin.deactivate')}</>
                           ) : (
-                            <><UserCheck className="h-3 w-3" />Activer</>
+                            <><UserCheck className="h-3 w-3" />{t('admin.activate')}</>
                           )}
                         </button>
 
-                        {/* Accorder / Retirer admin — désactivé pour soi-même */}
+                        {/* Accorder / Retirer admin */}
                         <button
                           onClick={() => handleToggleAdmin(user)}
                           disabled={isMe || pending || updateUser.isPending}
                           title={
                             isMe
-                              ? 'Impossible de modifier votre propre rôle admin'
+                              ? t('admin.cannotEditSelf')
                               : user.isAdmin
-                                ? 'Retirer les droits admin'
-                                : 'Accorder les droits admin'
+                                ? t('admin.removeAdminTitle')
+                                : t('admin.makeAdminTitle')
                           }
                           className={cn(
                             'inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-40 disabled:cursor-not-allowed',
@@ -295,9 +298,9 @@ export default function AdminPage() {
                           )}
                         >
                           {user.isAdmin ? (
-                            <><ShieldOff className="h-3 w-3" />Retirer admin</>
+                            <><ShieldOff className="h-3 w-3" />{t('admin.removeAdmin')}</>
                           ) : (
-                            <><ShieldCheck className="h-3 w-3" />Rendre admin</>
+                            <><ShieldCheck className="h-3 w-3" />{t('admin.makeAdmin')}</>
                           )}
                         </button>
                       </div>

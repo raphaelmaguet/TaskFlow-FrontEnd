@@ -1,25 +1,30 @@
 import { useState } from 'react'
 import { Link, Outlet } from 'react-router-dom'
 import { Sun, Moon, Monitor, Menu, X } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/lib/authContext'
 import { useUIStore } from '@/stores/uiStore'
 import { useThemeStore, type Theme } from '@/hooks/useTheme'
 import { useNotifications } from '@/hooks/useNotifications'
 import NotificationInbox, { NotificationBellButton } from '@/components/layout/NotificationInbox'
+import LanguageSwitcher from '@/components/layout/LanguageSwitcher'
 import { cn } from '@/lib/utils'
 import logoImg from '@/assets/Logo.png'
 
-const THEME_OPTIONS: { value: Theme; icon: React.ElementType; label: string }[] = [
-  { value: 'light', icon: Sun, label: 'Clair' },
-  { value: 'system', icon: Monitor, label: 'Système' },
-  { value: 'dark', icon: Moon, label: 'Sombre' },
+const THEME_OPTIONS: { value: Theme; icon: React.ElementType; labelKey: string }[] = [
+  { value: 'light', icon: Sun, labelKey: 'layout.theme.light' },
+  { value: 'system', icon: Monitor, labelKey: 'layout.theme.system' },
+  { value: 'dark', icon: Moon, labelKey: 'layout.theme.dark' },
 ]
 
 function ThemeToggle() {
+  const { t } = useTranslation()
   const { theme, setTheme } = useThemeStore()
   return (
     <div className="flex items-center bg-muted rounded-lg p-0.5 gap-0.5">
-      {THEME_OPTIONS.map(({ value, icon: Icon, label }) => (
+      {THEME_OPTIONS.map(({ value, icon: Icon, labelKey }) => {
+        const label = t(labelKey)
+        return (
         <button
           key={value}
           onClick={() => setTheme(value)}
@@ -34,7 +39,8 @@ function ThemeToggle() {
         >
           <Icon className="h-4 w-4" />
         </button>
-      ))}
+        )
+      })}
     </div>
   )
 }
@@ -44,6 +50,7 @@ function ThemeToggle() {
  * Header simplifié — sidebar et nav complète ajoutées en ÉPIC-03.
  */
 export default function AppLayout() {
+  const { t } = useTranslation()
   const { user, signOut } = useAuth()
   const wsStatus = useUIStore((s) => s.wsStatus)
   const { data: notifications = [] } = useNotifications()
@@ -73,7 +80,7 @@ export default function AppLayout() {
       )}
       {wsStatus === 'disconnected' && user && (
         <div className="bg-destructive text-destructive-foreground text-center text-xs sm:text-sm py-1.5 px-4 z-50">
-          Connexion perdue — certaines modifications pourraient ne pas être synchronisées.
+          {t('layout.disconnected')}
         </div>
       )}
 
@@ -92,18 +99,19 @@ export default function AppLayout() {
               to="/dashboard"
               className="text-sm px-3 py-1.5 rounded-md hover:bg-muted transition-colors"
             >
-              Boards
+              {t('layout.boards')}
             </Link>
             <Link
               to="/calendar"
               className="text-sm px-3 py-1.5 rounded-md hover:bg-muted transition-colors"
             >
-              Calendrier
+              {t('layout.calendar')}
             </Link>
           </nav>
 
           {/* Actions desktop */}
           <div className="hidden md:flex items-center gap-2">
+            <LanguageSwitcher variant="dropdown" />
             <ThemeToggle />
             <NotificationBellButton unreadCount={unreadCount} onClick={() => setInboxOpen(true)} />
 
@@ -112,7 +120,7 @@ export default function AppLayout() {
                 to="/admin"
                 className="text-xs text-muted-foreground hover:text-foreground transition-colors"
               >
-                Admin
+                {t('layout.admin')}
               </Link>
             )}
 
@@ -143,7 +151,7 @@ export default function AppLayout() {
               onClick={handleSignOut}
               className="text-sm px-3 py-1.5 rounded-md border border-border hover:bg-muted transition-colors"
             >
-              Déconnexion
+              {t('layout.logout')}
             </button>
           </div>
 
@@ -153,7 +161,7 @@ export default function AppLayout() {
             <button
               onClick={() => setMobileMenuOpen((v) => !v)}
               className="p-2 rounded-md hover:bg-muted transition-colors"
-              aria-label={mobileMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+              aria-label={mobileMenuOpen ? t('layout.closeMenu') : t('layout.openMenu')}
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -168,14 +176,14 @@ export default function AppLayout() {
               onClick={() => setMobileMenuOpen(false)}
               className="block text-sm px-3 py-2.5 rounded-md hover:bg-muted transition-colors"
             >
-              Boards
+              {t('layout.boards')}
             </Link>
             <Link
               to="/calendar"
               onClick={() => setMobileMenuOpen(false)}
               className="block text-sm px-3 py-2.5 rounded-md hover:bg-muted transition-colors"
             >
-              Calendrier
+              {t('layout.calendar')}
             </Link>
             {user?.isAdmin && (
               <Link
@@ -183,7 +191,7 @@ export default function AppLayout() {
                 onClick={() => setMobileMenuOpen(false)}
                 className="block text-sm px-3 py-2.5 rounded-md hover:bg-muted transition-colors"
               >
-                Administration
+                {t('layout.administration')}
               </Link>
             )}
             {user && (
@@ -211,7 +219,7 @@ export default function AppLayout() {
                 onClick={handleSignOut}
                 className="w-full text-left text-sm px-3 py-2.5 rounded-md text-destructive hover:bg-destructive/10 transition-colors"
               >
-                Déconnexion
+                {t('layout.logout')}
               </button>
             </div>
           </div>

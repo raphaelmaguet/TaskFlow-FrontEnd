@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { Bell, CheckCheck, X, User, ClipboardList } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useNotifications, useMarkNotificationRead, useMarkAllNotificationsRead, useDeleteNotification } from '@/hooks/useNotifications'
@@ -7,15 +8,15 @@ import { useQueryClient } from '@tanstack/react-query'
 import { getSocket } from '@/lib/socket'
 import type { NotificationDTO } from '@/types/api'
 
-function timeAgo(iso: string): string {
+function timeAgo(iso: string, t: (key: string, opts?: Record<string, unknown>) => string): string {
   const diff = Date.now() - new Date(iso).getTime()
   const minutes = Math.floor(diff / 60_000)
-  if (minutes < 1) return "À l'instant"
-  if (minutes < 60) return `Il y a ${minutes} min`
+  if (minutes < 1) return t('notifications.timeJustNow')
+  if (minutes < 60) return t('notifications.timeMinutes', { count: minutes })
   const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `Il y a ${hours}h`
+  if (hours < 24) return t('notifications.timeHours', { count: hours })
   const days = Math.floor(hours / 24)
-  return `Il y a ${days}j`
+  return t('notifications.timeDays', { count: days })
 }
 
 interface NotificationInboxProps {
@@ -24,6 +25,7 @@ interface NotificationInboxProps {
 }
 
 export default function NotificationInbox({ open, onClose }: NotificationInboxProps) {
+  const { t } = useTranslation()
   const { data: notifications = [], refetch } = useNotifications()
   const markRead = useMarkNotificationRead()
   const markAllRead = useMarkAllNotificationsRead()
@@ -80,7 +82,7 @@ export default function NotificationInbox({ open, onClose }: NotificationInboxPr
         <div className="flex items-center justify-between px-4 py-3 border-b border-border">
           <div className="flex items-center gap-2">
             <Bell className="h-5 w-5 text-primary" />
-            <h2 className="font-semibold text-sm">Notifications</h2>
+            <h2 className="font-semibold text-sm">{t('notifications.title')}</h2>
             {unreadCount > 0 && (
               <span className="text-xs bg-primary text-primary-foreground rounded-full px-1.5 py-0.5 font-bold leading-none">
                 {unreadCount}
@@ -92,7 +94,7 @@ export default function NotificationInbox({ open, onClose }: NotificationInboxPr
               <button
                 onClick={() => markAllRead.mutate()}
                 className="text-xs text-muted-foreground hover:text-foreground transition-colors px-2 py-1 rounded hover:bg-muted"
-                title="Tout marquer comme lu"
+                title={t('notifications.markAllRead')}
               >
                 <CheckCheck className="h-4 w-4" />
               </button>
@@ -111,7 +113,7 @@ export default function NotificationInbox({ open, onClose }: NotificationInboxPr
           {notifications.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-muted-foreground gap-2 px-6">
               <Bell className="h-8 w-8 opacity-30" />
-              <p className="text-sm text-center">Aucune notification</p>
+              <p className="text-sm text-center">{t('notifications.empty')}</p>
             </div>
           ) : (
             <ul className="divide-y divide-border">
@@ -142,8 +144,8 @@ export default function NotificationInbox({ open, onClose }: NotificationInboxPr
                       <p className="text-sm leading-snug">
                         <span className="font-medium">{notif.senderName}</span>
                         {notif.type === 'card_assigned'
-                          ? ' vous a assigné à la carte '
-                          : ' vous a assigné un élément dans '
+                          ? ` ${t('notifications.cardAssigned', { sender: '' })} `
+                          : ` ${t('notifications.checklistAssigned', { sender: '' })} `
                         }
                         <span className="font-medium">« {notif.cardTitle} »</span>
                       </p>
@@ -153,7 +155,7 @@ export default function NotificationInbox({ open, onClose }: NotificationInboxPr
                         </p>
                       )}
                       <p className="text-xs text-muted-foreground mt-1">
-                        {notif.boardTitle} · {timeAgo(notif.createdAt)}
+                        {notif.boardTitle} · {timeAgo(notif.createdAt, t)}
                       </p>
                     </div>
 
@@ -170,7 +172,7 @@ export default function NotificationInbox({ open, onClose }: NotificationInboxPr
                       deleteNotif.mutate(notif.id)
                     }}
                     className="absolute top-2 right-2 p-1 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all opacity-0 group-hover/notif:opacity-100"
-                    title="Supprimer la notification"
+                    title={t('notifications.deleteNotif')}
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -188,11 +190,12 @@ export default function NotificationInbox({ open, onClose }: NotificationInboxPr
  * Badge cloche pour le header — affiche le nombre de notifications non lues.
  */
 export function NotificationBellButton({ unreadCount, onClick }: { unreadCount: number; onClick: () => void }) {
+  const { t } = useTranslation()
   return (
     <button
       onClick={onClick}
       className="relative p-2 rounded-md hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
-      title="Notifications"
+      title={t('notifications.title')}
     >
       <Bell className="h-5 w-5" />
       {unreadCount > 0 && (

@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import type { CSSProperties } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -27,6 +28,7 @@ interface ColumnPanelProps {
 }
 
 export default function ColumnPanel({ column, boardId, isOwner, onCardClick, overlay = false }: ColumnPanelProps) {
+  const { t } = useTranslation()
   const [editingTitle, setEditingTitle] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [addingCard, setAddingCard] = useState(false)
@@ -115,7 +117,7 @@ export default function ColumnPanel({ column, boardId, isOwner, onCardClick, ove
         <button
           type="button"
           className="shrink-0 cursor-grab active:cursor-grabbing text-muted-foreground/40 hover:text-muted-foreground/80 transition-colors -ml-1 touch-none"
-          aria-label="Déplacer la colonne"
+          aria-label={t('column.moveColumn')}
           {...(overlay ? {} : { ...attributes, ...listeners })}
         >
           <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
@@ -147,7 +149,7 @@ export default function ColumnPanel({ column, boardId, isOwner, onCardClick, ove
           <h3
             className="flex-1 font-semibold text-sm truncate cursor-pointer hover:bg-muted rounded px-2 py-0.5 -mx-2 transition-colors"
             onClick={() => setEditingTitle(true)}
-            title="Cliquez pour renommer"
+            title={t('column.clickToRename')}
           >
             {column.title}
           </h3>
@@ -165,7 +167,7 @@ export default function ColumnPanel({ column, boardId, isOwner, onCardClick, ove
                 ? 'bg-destructive text-destructive-foreground hover:bg-destructive/80'
                 : 'text-muted-foreground hover:text-destructive hover:bg-destructive/10'
             )}
-            title={confirmDelete ? 'Confirmer la suppression' : 'Supprimer la colonne'}
+            title={confirmDelete ? t('column.confirmDeleteCol') : t('column.deleteCol')}
             onBlur={() => setConfirmDelete(false)}
           >
             {confirmDelete ? '✓ Confirmer' : '×'}
@@ -177,7 +179,7 @@ export default function ColumnPanel({ column, boardId, isOwner, onCardClick, ove
       <div className="flex-1 overflow-y-auto px-2 pb-1 space-y-1.5 min-h-[2rem]">
         {column.cards.length === 0 && !addingCard && (
           <div className="text-xs text-muted-foreground text-center py-3 border border-dashed border-border/50 rounded-lg">
-            Aucune carte
+            {t('column.noCards')}
           </div>
         )}
         <SortableContext items={column.cardOrder} strategy={verticalListSortingStrategy}>
@@ -194,7 +196,7 @@ export default function ColumnPanel({ column, boardId, isOwner, onCardClick, ove
             <textarea
               ref={addCardRef}
               {...addCardForm.register('title')}
-              placeholder="Titre de la carte…"
+              placeholder={t('column.cardPlaceholder')}
               rows={2}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
@@ -217,7 +219,7 @@ export default function ColumnPanel({ column, boardId, isOwner, onCardClick, ove
                 disabled={createCard.isPending}
                 className="px-3 py-1.5 text-xs rounded-md bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
               >
-                {createCard.isPending ? 'Ajout…' : 'Ajouter'}
+                {createCard.isPending ? t('column.adding') : t('column.add')}
               </button>
               <button
                 type="button"
@@ -238,7 +240,7 @@ export default function ColumnPanel({ column, boardId, isOwner, onCardClick, ove
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
             </svg>
-            Ajouter une carte
+            {t('column.addCard')}
           </button>
         </div>
       )}

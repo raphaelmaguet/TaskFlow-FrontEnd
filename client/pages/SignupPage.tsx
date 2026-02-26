@@ -4,28 +4,31 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import logoImg from '@/assets/Logo.png'
-
-const SignupSchema = z
-  .object({
-    email: z.string().email('Adresse email invalide'),
-    password: z.string().min(8, 'Au moins 8 caractères'),
-    confirm: z.string().min(1, 'Confirmez le mot de passe'),
-  })
-  .refine((d) => d.password === d.confirm, {
-    message: 'Les mots de passe ne correspondent pas',
-    path: ['confirm'],
-  })
-
-type SignupForm = z.infer<typeof SignupSchema>
+import LanguageSwitcher from '@/components/layout/LanguageSwitcher'
 
 export default function SignupPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
+
+  const SignupSchema = z
+    .object({
+      email: z.string().email(t('signup.invalidEmail')),
+      password: z.string().min(8, t('signup.minPassword')),
+      confirm: z.string().min(1, t('signup.confirmRequired')),
+    })
+    .refine((d) => d.password === d.confirm, {
+      message: t('signup.passwordMismatch'),
+      path: ['confirm'],
+    })
+
+  type SignupForm = z.infer<typeof SignupSchema>
 
   const {
     register,
@@ -49,18 +52,17 @@ export default function SignupPage() {
 
       if (error) {
         if (error.message.toLowerCase().includes('already')) {
-          setError('email', { message: 'Cette adresse email est déjà utilisée' })
+          setError('email', { message: t('signup.emailTaken') })
         } else {
           toast.error(error.message)
         }
         return
       }
 
-      // onAuthStateChange in AuthProvider triggers syncUser automatically
       const redirect = searchParams.get('redirect')
       navigate(redirect ? decodeURIComponent(redirect) : '/dashboard', { replace: true })
     } catch {
-      toast.error('Erreur réseau — réessayez dans quelques instants')
+      toast.error(t('signup.networkError'))
     } finally {
       setLoading(false)
     }
@@ -77,10 +79,10 @@ export default function SignupPage() {
         },
       })
       if (error) {
-        toast.error('Impossible de s\'inscrire avec Google')
+        toast.error(t('signup.googleError'))
       }
     } catch {
-      toast.error('Erreur réseau — réessayez dans quelques instants')
+      toast.error(t('signup.networkError'))
     } finally {
       setGoogleLoading(false)
     }
@@ -94,7 +96,7 @@ export default function SignupPage() {
             <img src={logoImg} alt="Laneo" className="h-12 w-auto rounded-lg" />
             <span className="font-bold text-2xl text-primary">Laneo</span>
           </Link>
-          <p className="text-muted-foreground text-sm mt-1">Créez votre compte gratuitement</p>
+          <p className="text-muted-foreground text-sm mt-1">{t('signup.tagline')}</p>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
@@ -111,7 +113,7 @@ export default function SignupPage() {
               <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
               <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
             </svg>
-            {googleLoading ? 'Inscription…' : 'S\'inscrire avec Google'}
+            {googleLoading ? t('signup.googleLoading') : t('signup.googleButton')}
           </button>
 
           <div className="relative">
@@ -119,14 +121,14 @@ export default function SignupPage() {
               <span className="w-full border-t" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">ou</span>
+              <span className="bg-background px-2 text-muted-foreground">{t('signup.or')}</span>
             </div>
           </div>
 
           {/* Email */}
           <div className="space-y-1">
             <label htmlFor="email" className="text-sm font-medium">
-              Email
+              {t('signup.email')}
             </label>
             <input
               id="email"
@@ -144,10 +146,10 @@ export default function SignupPage() {
             )}
           </div>
 
-          {/* Mot de passe */}
+          {/* Password */}
           <div className="space-y-1">
             <label htmlFor="password" className="text-sm font-medium">
-              Mot de passe
+              {t('signup.password')}
             </label>
             <input
               id="password"
@@ -164,10 +166,10 @@ export default function SignupPage() {
             )}
           </div>
 
-          {/* Confirmation */}
+          {/* Confirm */}
           <div className="space-y-1">
             <label htmlFor="confirm" className="text-sm font-medium">
-              Confirmer le mot de passe
+              {t('signup.confirmPassword')}
             </label>
             <input
               id="confirm"
@@ -189,16 +191,19 @@ export default function SignupPage() {
             disabled={loading}
             className="w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? 'Création du compte…' : 'Créer mon compte'}
+            {loading ? t('signup.submitting') : t('signup.submit')}
           </button>
         </form>
 
-        <p className="text-center text-sm text-muted-foreground">
-          Déjà un compte ?{' '}
-          <Link to="/login" className="text-primary hover:underline">
-            Se connecter
-          </Link>
-        </p>
+        <div className="flex items-center justify-between">
+          <p className="text-sm text-muted-foreground">
+            {t('signup.hasAccount')}{' '}
+            <Link to="/login" className="text-primary hover:underline">
+              {t('signup.login')}
+            </Link>
+          </p>
+          <LanguageSwitcher variant="inline" />
+        </div>
       </div>
     </div>
   )

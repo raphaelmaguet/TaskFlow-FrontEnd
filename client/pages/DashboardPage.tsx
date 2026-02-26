@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useBoards, useArchivedBoards, useUnarchiveBoard, useDeleteBoard } from '@/hooks/useBoards'
 import BoardCard from '@/components/boards/BoardCard'
 import CreateBoardModal from '@/components/boards/CreateBoardModal'
@@ -6,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { Archive, RotateCcw, Trash2 } from 'lucide-react'
 
 export default function DashboardPage() {
+  const { t } = useTranslation()
   const { data: boards, isLoading, isError } = useBoards()
   const { data: archivedBoards, isLoading: archLoading } = useArchivedBoards()
   const unarchiveBoard = useUnarchiveBoard()
@@ -19,7 +21,7 @@ export default function DashboardPage() {
     <div className="max-w-screen-xl mx-auto px-3 sm:px-4 py-6 sm:py-8">
       {/* En-tête */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
-        <h1 className="text-xl sm:text-2xl font-bold">Mes boards</h1>
+        <h1 className="text-xl sm:text-2xl font-bold">{t('dashboard.title')}</h1>
         <div className="flex items-center gap-2 sm:gap-3">
           {/* Bouton Archives */}
           <button
@@ -32,7 +34,7 @@ export default function DashboardPage() {
             )}
           >
             <Archive className="w-4 h-4" />
-            Archives
+            {t('dashboard.archives')}
             {archivedCount > 0 && (
               <span className="bg-muted-foreground/20 text-xs font-semibold px-1.5 py-0.5 rounded-full">
                 {archivedCount}
@@ -47,7 +49,7 @@ export default function DashboardPage() {
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
             </svg>
-            Nouveau board
+            {t('dashboard.newBoard')}
           </button>
         </div>
       </div>
@@ -63,18 +65,18 @@ export default function DashboardPage() {
 
       {isError && (
         <div className="rounded-md border border-destructive/30 bg-destructive/10 text-destructive text-sm p-4">
-          Impossible de charger les boards. Réessayez dans quelques instants.
+          {t('dashboard.loadError')}
         </div>
       )}
 
       {!isLoading && !isError && boards && boards.length === 0 && !showArchived && (
         <div className="rounded-lg border border-dashed border-border p-16 text-center">
-          <p className="text-muted-foreground text-sm mb-4">Vous n'avez pas encore de board.</p>
+          <p className="text-muted-foreground text-sm mb-4">{t('dashboard.empty')}</p>
           <button
             onClick={() => setShowCreate(true)}
             className="px-4 py-2 rounded-md bg-primary text-primary-foreground text-sm hover:bg-primary/90 transition-colors"
           >
-            Créer mon premier board
+            {t('dashboard.createFirst')}
           </button>
         </div>
       )}
@@ -97,7 +99,7 @@ export default function DashboardPage() {
                 d="M12 4v16m8-8H4"
               />
             </svg>
-            Nouveau
+            {t('dashboard.new')}
           </button>
         </div>
       )}
@@ -107,7 +109,7 @@ export default function DashboardPage() {
         <div className="mt-10">
           <h2 className="text-lg font-bold mb-4 flex items-center gap-2 text-muted-foreground">
             <Archive className="w-5 h-5" />
-            Boards archivés
+            {t('dashboard.archivedBoards')}
           </h2>
 
           {archLoading && (
@@ -120,7 +122,7 @@ export default function DashboardPage() {
 
           {!archLoading && archivedCount === 0 && (
             <div className="rounded-lg border border-dashed border-border p-10 text-center">
-              <p className="text-sm text-muted-foreground">Aucun board archivé.</p>
+              <p className="text-sm text-muted-foreground">{t('dashboard.noArchived')}</p>
             </div>
           )}
 
@@ -159,6 +161,7 @@ function ArchivedBoardCard({ board, onUnarchive, isPending }: {
   onUnarchive: () => void
   isPending: boolean
 }) {
+  const { t } = useTranslation()
   return (
     <div
       className="relative flex flex-col justify-between rounded-lg overflow-hidden h-28 p-3 group"
@@ -177,10 +180,10 @@ function ArchivedBoardCard({ board, onUnarchive, isPending }: {
           onClick={onUnarchive}
           disabled={isPending}
           className="flex items-center gap-1 text-xs text-white/80 hover:text-white bg-white/20 hover:bg-white/30 rounded-md px-2 py-1 transition-colors disabled:opacity-50"
-          title="Restaurer ce board"
+          title={t('dashboard.restore')}
         >
           <RotateCcw className="w-3 h-3" />
-          Restaurer
+          {t('dashboard.restore')}
         </button>
       </div>
     </div>

@@ -5,6 +5,7 @@
  * Sidebar : cartes sans deadline, recherche globale, ajout de carte
  */
 import { useState, useMemo, useEffect, useCallback, type DragEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   format,
   startOfMonth,
@@ -23,7 +24,7 @@ import {
   subDays,
   parseISO,
 } from 'date-fns'
-import { fr } from 'date-fns/locale'
+import { fr as dateFnsFr } from 'date-fns/locale'
 import {
   ChevronLeft,
   ChevronRight,
@@ -68,23 +69,23 @@ function navigateDate(date: Date, view: CalendarView, dir: 1 | -1): Date {
 }
 
 function formatTitle(date: Date, view: CalendarView): string {
-  if (view === 'month') return format(date, 'MMMM yyyy', { locale: fr })
+  if (view === 'month') return format(date, 'MMMM yyyy', { locale: dateFnsFr })
   if (view === 'week') {
     const s = startOfWeek(date, { weekStartsOn: 1 })
     const e = endOfWeek(date, { weekStartsOn: 1 })
     if (s.getMonth() === e.getMonth())
-      return `${format(s, 'd')} – ${format(e, 'd MMMM yyyy', { locale: fr })}`
-    return `${format(s, 'd MMM', { locale: fr })} – ${format(e, 'd MMM yyyy', { locale: fr })}`
+      return `${format(s, 'd')} – ${format(e, 'd MMMM yyyy', { locale: dateFnsFr })}`
+    return `${format(s, 'd MMM', { locale: dateFnsFr })} – ${format(e, 'd MMM yyyy', { locale: dateFnsFr })}`
   }
-  return format(date, 'EEEE d MMMM yyyy', { locale: fr })
+  return format(date, 'EEEE d MMMM yyyy', { locale: dateFnsFr })
 }
 
 // ── AddCard Modal ─────────────────────────────────────────────────────────────
 
 const AddCardSchema = z.object({
-  title: z.string().min(1, 'Le titre est requis').max(200),
-  boardId: z.string().min(1, 'Sélectionne un board'),
-  columnId: z.string().min(1, 'Sélectionne une colonne'),
+  title: z.string().min(1).max(200),
+  boardId: z.string().min(1),
+  columnId: z.string().min(1),
   deadline: z.string().optional(),
 })
 type AddCardForm = z.infer<typeof AddCardSchema>
@@ -96,6 +97,7 @@ interface AddCardModalProps {
 }
 
 function AddCardModal({ defaultDate, boardsWithColumns, onClose }: AddCardModalProps) {
+  const { t } = useTranslation()
   const createCard = useCreateCard()
   const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm<AddCardForm>({
     resolver: zodResolver(AddCardSchema),
@@ -164,10 +166,10 @@ function AddCardModal({ defaultDate, boardsWithColumns, onClose }: AddCardModalP
           {/* Actions */}
           <div className="flex gap-3 justify-end pt-1">
             <button type="button" onClick={onClose}
-              className="px-4 py-2 text-sm rounded-md border border-border hover:bg-muted transition-colors">Annuler</button>
+              className="px-4 py-2 text-sm rounded-md border border-border hover:bg-muted transition-colors">{t('common.cancel')}</button>
             <button type="submit" disabled={isSubmitting || createCard.isPending}
               className="px-4 py-2 text-sm rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50">
-              {createCard.isPending ? 'Création…' : 'Créer la carte'}
+              {createCard.isPending ? t('createBoard.creating') : t('createBoard.create')}
             </button>
           </div>
         </form>
@@ -317,7 +319,7 @@ function WeekView({ currentDate, cards, onCardClick, onDayClick, onDropCard }: {
         {days.map((day, idx) => (
           <div key={day.toISOString()}
             className={cn('py-3 text-center select-none', idx !== 6 && 'border-r border-slate-200 dark:border-[#233648]')}>
-            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">{format(day, 'EEE', { locale: fr })}</p>
+            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">{format(day, 'EEE', { locale: dateFnsFr })}</p>
             <span className={cn(
               'mt-1 mx-auto flex items-center justify-center size-8 rounded-full text-base font-bold',
               isToday(day) ? 'bg-primary text-white' : 'text-slate-700 dark:text-slate-300',
@@ -380,10 +382,10 @@ function DayView({ currentDate, cards, onCardClick, onAddCard }: {
             </span>
             <div>
               <p className="font-semibold text-slate-900 dark:text-white capitalize">
-                {format(currentDate, 'EEEE', { locale: fr })}
+                {format(currentDate, 'EEEE', { locale: dateFnsFr })}
               </p>
               <p className="text-sm text-slate-500 dark:text-slate-400">
-                {format(currentDate, 'd MMMM yyyy', { locale: fr })}
+                {format(currentDate, 'd MMMM yyyy', { locale: dateFnsFr })}
               </p>
             </div>
             {isToday(currentDate) && (
@@ -443,6 +445,7 @@ function CalendarSidebar({ allCards, unscheduledCards, onCardClick, onAddCard }:
   allCards: CalendarCard[]; unscheduledCards: CalendarCard[]
   onCardClick: (c: CalendarCard) => void; onAddCard: () => void
 }) {
+  const { t } = useTranslation()
   const [query, setQuery] = useState('')
 
   const filteredUnscheduled = useMemo(() => {
@@ -504,12 +507,12 @@ function CalendarSidebar({ allCards, unscheduledCards, onCardClick, onAddCard }:
 
         {/* Aucun résultat */}
         {query && !hasResults && (
-          <p className="text-sm text-slate-400 dark:text-slate-500 text-center py-8">Aucun résultat pour « {query} »</p>
+          <p className="text-sm text-slate-400 dark:text-slate-500 text-center py-8">{t('common.noResults')}</p>
         )}
 
         {/* Liste vide sans recherche */}
         {!query && unscheduledCards.length === 0 && (
-          <p className="text-sm text-slate-400 dark:text-slate-500 text-center py-8 px-4">Toutes les cartes ont une échéance 🎉</p>
+          <p className="text-sm text-slate-400 dark:text-slate-500 text-center py-8 px-4">{t('calendar.noCards')} 🎉</p>
         )}
       </div>
 
@@ -517,7 +520,7 @@ function CalendarSidebar({ allCards, unscheduledCards, onCardClick, onAddCard }:
       <div className="p-3 border-t border-slate-200 dark:border-[#233648] bg-white dark:bg-[#111a22]">
         <button onClick={onAddCard}
           className="w-full py-2 border border-dashed border-slate-300 dark:border-slate-600 rounded-lg text-sm text-slate-500 dark:text-slate-400 hover:border-primary hover:text-primary transition-colors flex items-center justify-center gap-2">
-          <Plus className="h-4 w-4" />Créer une carte
+          <Plus className="h-4 w-4" />{t('column.addCard')}
         </button>
       </div>
     </aside>
@@ -527,6 +530,7 @@ function CalendarSidebar({ allCards, unscheduledCards, onCardClick, onAddCard }:
 // ── Page principale ───────────────────────────────────────────────────────────
 
 export default function CalendarPage() {
+  const { t } = useTranslation()
   const [view, setView] = useState<CalendarView>('month')
   const [currentDate, setCurrentDate] = useState<Date>(() => new Date())
   const [activeCard, setActiveCard] = useState<CalendarCard | null>(null)
@@ -584,7 +588,7 @@ export default function CalendarPage() {
           <div className="flex items-center gap-3">
             {/* Toggle vue */}
             <div className="hidden md:flex items-center bg-slate-100 dark:bg-[#233648] rounded-lg p-1">
-              {([['month', 'Mois', LayoutGrid], ['week', 'Semaine', Columns2], ['day', 'Jour', Calendar]] as const).map(([v, label, Icon]) => (
+              {([['month', t('calendar.month'), LayoutGrid], ['week', t('calendar.week'), Columns2], ['day', t('calendar.day'), Calendar]] as const).map(([v, label, Icon]) => (
                 <button key={v} onClick={() => setView(v)}
                   className={cn('px-3 py-1.5 text-sm font-medium rounded-md transition-colors flex items-center gap-1.5',
                     view === v

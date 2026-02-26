@@ -4,20 +4,22 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Camera, User, Mail, Calendar, Crown } from 'lucide-react'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/lib/authContext'
 import api from '@/lib/api'
 import type { UserDTO } from '@/types/api'
 
-const ProfileSchema = z.object({
-  name: z.string().min(1, 'Le nom est requis').max(100),
-  avatarUrl: z.string().url('URL invalide').max(2000).optional().or(z.literal('')),
-})
-
-type ProfileForm = z.infer<typeof ProfileSchema>
-
 export default function ProfilePage() {
+  const { t, i18n } = useTranslation()
   const { user, refreshUser } = useAuth()
+
+  const ProfileSchema = z.object({
+    name: z.string().min(1, t('profile.nameRequired')).max(100),
+    avatarUrl: z.string().url(t('profile.invalidUrl')).max(2000).optional().or(z.literal('')),
+  })
+
+  type ProfileForm = z.infer<typeof ProfileSchema>
   const [saving, setSaving] = useState(false)
   const [avatarPreview, setAvatarPreview] = useState<string | undefined>(user?.avatarUrl)
 
@@ -45,9 +47,9 @@ export default function ProfilePage() {
         avatarUrl: data.avatarUrl || null,
       })
       await refreshUser()
-      toast.success('Profil mis à jour')
+      toast.success(t('profile.saved'))
     } catch {
-      toast.error('Impossible de mettre à jour le profil')
+      toast.error(t('profile.saveError'))
     } finally {
       setSaving(false)
     }
@@ -71,7 +73,8 @@ export default function ProfilePage() {
     .toUpperCase()
     .slice(0, 2)
 
-  const memberSince = new Date(user.createdAt).toLocaleDateString('fr-FR', {
+  const localeMap: Record<string, string> = { fr: 'fr-FR', en: 'en-US', es: 'es-ES' }
+  const memberSince = new Date(user.createdAt).toLocaleDateString(localeMap[i18n.language] ?? 'fr-FR', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -82,9 +85,9 @@ export default function ProfilePage() {
       <div className="max-w-2xl mx-auto py-10 px-4">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-2xl font-bold">Mon profil</h1>
+          <h1 className="text-2xl font-bold">{t('profile.title')}</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Gérez vos informations personnelles
+            {t('profile.subtitle')}
           </p>
         </div>
 
@@ -126,7 +129,7 @@ export default function ProfilePage() {
             <div className="space-y-1.5">
               <label htmlFor="profile-name" className="text-sm font-medium flex items-center gap-2">
                 <User className="h-4 w-4 text-muted-foreground" />
-                Nom complet
+                {t('profile.fullName')}
               </label>
               <input
                 id="profile-name"
@@ -146,7 +149,7 @@ export default function ProfilePage() {
             <div className="space-y-1.5">
               <label className="text-sm font-medium flex items-center gap-2">
                 <Mail className="h-4 w-4 text-muted-foreground" />
-                Adresse e-mail
+                {t('profile.emailLabel')}
               </label>
               <input
                 type="email"
@@ -155,7 +158,7 @@ export default function ProfilePage() {
                 className="w-full rounded-md border bg-muted px-3 py-2 text-sm text-muted-foreground cursor-not-allowed"
               />
               <p className="text-xs text-muted-foreground">
-                L'adresse e-mail est gérée par votre fournisseur d'authentification
+                {t('profile.emailManaged')}
               </p>
             </div>
 
@@ -163,7 +166,7 @@ export default function ProfilePage() {
             <div className="space-y-1.5">
               <label htmlFor="profile-avatar" className="text-sm font-medium flex items-center gap-2">
                 <Camera className="h-4 w-4 text-muted-foreground" />
-                URL de l'avatar
+                {t('profile.avatarUrl')}
               </label>
               <input
                 id="profile-avatar"
@@ -180,40 +183,40 @@ export default function ProfilePage() {
                 <p className="text-xs text-destructive">{errors.avatarUrl.message}</p>
               )}
               <p className="text-xs text-muted-foreground">
-                Collez l'URL d'une image pour personnaliser votre avatar
+                {t('profile.avatarHint')}
               </p>
             </div>
           </div>
 
           {/* Info Card */}
           <div className="bg-muted/50 border border-border rounded-xl p-6 space-y-3">
-            <h3 className="text-sm font-semibold">Informations du compte</h3>
+            <h3 className="text-sm font-semibold">{t('profile.accountInfo')}</h3>
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <p className="text-muted-foreground">Membre depuis</p>
+                <p className="text-muted-foreground">{t('profile.memberSince')}</p>
                 <p className="font-medium flex items-center gap-1.5 mt-0.5">
                   <Calendar className="h-3.5 w-3.5" />
                   {memberSince}
                 </p>
               </div>
               <div>
-                <p className="text-muted-foreground">Abonnement</p>
+                <p className="text-muted-foreground">{t('profile.subscription')}</p>
                 <p className="font-medium capitalize mt-0.5">{user.subscriptionTier}</p>
               </div>
               <div>
-                <p className="text-muted-foreground">Statut</p>
+                <p className="text-muted-foreground">{t('profile.statusLabel')}</p>
                 <p className="font-medium mt-0.5 flex items-center gap-1.5">
                   <span className={cn(
                     'w-2 h-2 rounded-full',
                     user.isActive ? 'bg-emerald-500' : 'bg-red-500'
                   )} />
-                  {user.isActive ? 'Actif' : 'Inactif'}
+                  {user.isActive ? t('profile.statusActive') : t('profile.statusInactive')}
                 </p>
               </div>
               {user.isAdmin && (
                 <div>
-                  <p className="text-muted-foreground">Rôle</p>
-                  <p className="font-medium mt-0.5">Administrateur</p>
+                  <p className="text-muted-foreground">{t('profile.roleLabel')}</p>
+                  <p className="font-medium mt-0.5">{t('profile.roleAdmin')}</p>
                 </div>
               )}
             </div>
@@ -226,7 +229,7 @@ export default function ProfilePage() {
               disabled={!isDirty || saving}
               className="px-6 py-2 text-sm rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
             >
-              {saving ? 'Enregistrement…' : 'Enregistrer les modifications'}
+              {saving ? t('profile.saving') : t('profile.save')}
             </button>
           </div>
         </form>

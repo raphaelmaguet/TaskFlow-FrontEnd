@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import {
   Check,
   Layout,
@@ -16,85 +17,21 @@ import {
   X,
 } from 'lucide-react'
 import logoImg from '@/assets/Logo.png'
+import LanguageSwitcher from '@/components/layout/LanguageSwitcher'
 
-/* ─── Données statiques ──────────────────────────────────────────────────── */
+/* ─── Données statiques (icônes & couleurs seulement — textes via i18n) ──── */
 
-const FEATURES = [
-  {
-    id: 'boards',
-    tagline: 'Boards',
-    title: "Visualisez vos projets d'un seul coup d'œil",
-    description:
-      'Créez des boards Kanban pour chacun de vos projets. Colonnes personnalisables, drag & drop fluide — organisez votre travail exactement comme vous le souhaitez.',
-    bullets: [
-      'Colonnes et cartes illimitées',
-      'Drag & drop intuitif',
-      'Labels colorés et deadlines',
-    ],
-    icon: Layout,
-    color: '#6500FF',
-    illustration: 'board',
-  },
-  {
-    id: 'collaboration',
-    tagline: 'Collaboration',
-    title: 'Travaillez ensemble, en temps réel',
-    description:
-      'Invitez votre équipe et collaborez instantanément. Chaque modification est synchronisée en temps réel grâce à WebSocket — plus jamais de conflits.',
-    bullets: [
-      'Collaboration temps réel via WebSocket',
-      'Invitations par email',
-      'Assignation de tâches aux membres',
-    ],
-    icon: Users,
-    color: '#FF00F4',
-    illustration: 'collab',
-  },
-  {
-    id: 'productivity',
-    tagline: 'Productivité',
-    title: 'Ne ratez plus aucune deadline',
-    description:
-      'Gardez le contrôle avec la vue calendrier, les notifications intelligentes et les deadlines visuelles. Restez productif sans effort.',
-    bullets: [
-      'Vue calendrier intégrée',
-      'Notifications en temps réel',
-      "Rappels d'échéances automatiques",
-    ],
-    icon: Clock,
-    color: '#00C853',
-    illustration: 'calendar',
-  },
+const FEATURE_META = [
+  { id: 'boards', key: 'boards', icon: Layout, color: '#6500FF', illustration: 'board' },
+  { id: 'collaboration', key: 'collaboration', icon: Users, color: '#FF00F4', illustration: 'collab' },
+  { id: 'productivity', key: 'productivity', icon: Clock, color: '#00C853', illustration: 'calendar' },
 ] as const
 
-const USE_CASES = [
-  {
-    title: 'Gestion de projet',
-    description: 'Planifiez, suivez et livrez vos projets avec des boards Kanban visuels.',
-    icon: Layout,
-  },
-  {
-    title: 'Travail en équipe',
-    description: 'Assignez des tâches, communiquez et synchronisez votre équipe en temps réel.',
-    icon: Users,
-  },
-  {
-    title: 'Suivi des tâches',
-    description: "Deadlines, labels, priorités — tout ce qu'il faut pour ne rien oublier.",
-    icon: Clock,
-  },
-  {
-    title: 'Workflow personnalisé',
-    description: 'Configurez vos colonnes et créez le workflow qui correspond à votre façon de travailler.',
-    icon: Zap,
-  },
-] as const
-
-const STATS = [
-  { value: '100%', label: 'Gratuit' },
-  { value: '∞', label: 'Boards illimités' },
-  { value: '<50ms', label: 'Sync temps réel' },
-  { value: '24/7', label: 'Disponibilité' },
+const USE_CASE_META = [
+  { key: 'projectManagement', icon: Layout },
+  { key: 'teamwork', icon: Users },
+  { key: 'taskTracking', icon: Clock },
+  { key: 'customWorkflow', icon: Zap },
 ] as const
 
 /* ─── Illustrations SVG inline ───────────────────────────────────────────── */
@@ -146,7 +83,7 @@ function BoardIllustration() {
   )
 }
 
-function CollabIllustration() {
+function CollabIllustration({ typingText, syncText }: { typingText: string; syncText: string }) {
   return (
     <svg viewBox="0 0 560 380" className="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
       <rect width="560" height="380" rx="12" fill="#fdf4ff" />
@@ -164,7 +101,7 @@ function CollabIllustration() {
       <text x="100" y="146" textAnchor="middle" fill="white" fontSize="18" fontWeight="700" fontFamily="Inter,sans-serif">R</text>
       <line x1="128" y1="140" x2="140" y2="150" stroke="#6500FF" strokeWidth="2" strokeDasharray="4" />
       <rect x="56" y="176" width="88" height="24" rx="12" fill="#6500FF" />
-      <text x="100" y="192" textAnchor="middle" fill="white" fontSize="10" fontWeight="600" fontFamily="Inter,sans-serif">En train d'écrire…</text>
+      <text x="100" y="192" textAnchor="middle" fill="white" fontSize="10" fontWeight="600" fontFamily="Inter,sans-serif">{typingText}</text>
       {/* Avatar 2 */}
       <circle cx="460" cy="120" r="28" fill="#FF00F4" />
       <text x="460" y="126" textAnchor="middle" fill="white" fontSize="18" fontWeight="700" fontFamily="Inter,sans-serif">M</text>
@@ -175,7 +112,7 @@ function CollabIllustration() {
       <line x1="416" y1="252" x2="410" y2="244" stroke="#00C853" strokeWidth="2" strokeDasharray="4" />
       {/* Real-time indicator */}
       <circle cx="280" cy="320" r="6" fill="#00C853" />
-      <text x="296" y="324" fill="#00C853" fontSize="12" fontWeight="600" fontFamily="Inter,sans-serif">Sync en temps réel</text>
+      <text x="296" y="324" fill="#00C853" fontSize="12" fontWeight="600" fontFamily="Inter,sans-serif">{syncText}</text>
     </svg>
   )
 }
@@ -215,15 +152,10 @@ function CalendarIllustration() {
   )
 }
 
-const ILLUSTRATION_MAP: Record<string, () => JSX.Element> = {
-  board: BoardIllustration,
-  collab: CollabIllustration,
-  calendar: CalendarIllustration,
-}
-
 /* ─── Composant principal ────────────────────────────────────────────────── */
 
 export default function LandingPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -233,8 +165,34 @@ export default function LandingPage() {
     navigate(email ? `/signup?email=${encodeURIComponent(email)}` : '/signup')
   }
 
+  const NAV_ITEMS = [
+    { label: t('landing.nav.features'), href: '#features' },
+    { label: t('landing.nav.useCases'), href: '#use-cases' },
+    { label: t('landing.nav.pricing'), href: '#pricing' },
+  ]
+
+  const STATS = [
+    { value: '100%', label: t('landing.stats.free') },
+    { value: '∞', label: t('landing.stats.unlimitedBoards') },
+    { value: '<50ms', label: t('landing.stats.realtimeSync') },
+    { value: '24/7', label: t('landing.stats.availability') },
+  ]
+
+  const HIGHLIGHTS = [
+    { icon: GripVertical, title: t('landing.highlights.dragDrop.title'), desc: t('landing.highlights.dragDrop.desc') },
+    { icon: Bell, title: t('landing.highlights.notifications.title'), desc: t('landing.highlights.notifications.desc') },
+    { icon: Shield, title: t('landing.highlights.secure.title'), desc: t('landing.highlights.secure.desc') },
+    { icon: Star, title: t('landing.highlights.openFree.title'), desc: t('landing.highlights.openFree.desc') },
+  ]
+
+  function renderIllustration(key: string) {
+    if (key === 'board') return <BoardIllustration />
+    if (key === 'collab') return <CollabIllustration typingText={t('landing.svgTyping')} syncText={t('landing.svgRealtimeSync')} />
+    return <CalendarIllustration />
+  }
+
   return (
-    <div className="min-h-screen flex flex-col text-[#1e1535]">
+    <div className="min-h-screen flex flex-col text-[#1e1535] bg-white">
       {/* ── Header ─────────────────────────────────────────────────────────── */}
       <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-[#e8e2f3]">
         <div className="max-w-7xl mx-auto px-4 lg:px-8 h-16 flex items-center justify-between">
@@ -246,29 +204,30 @@ export default function LandingPage() {
               </span>
             </Link>
             <nav className="hidden lg:flex items-center gap-1">
-              {['Fonctionnalités', "Cas d'usage", 'Tarifs'].map((item) => (
+              {NAV_ITEMS.map((item) => (
                 <a
-                  key={item}
-                  href={`#${item.toLowerCase().replace(/['\s]/g, '-')}`}
+                  key={item.href}
+                  href={item.href}
                   className="text-[#6b6280] hover:text-[#6500FF] transition-colors text-sm font-medium px-3 py-2 rounded-md hover:bg-[#f0ecfa]"
                 >
-                  {item}
+                  {item.label}
                 </a>
               ))}
             </nav>
           </div>
           <div className="flex items-center gap-3">
+            <LanguageSwitcher variant="dropdown" />
             <Link
               to="/login"
               className="hidden sm:block font-medium text-[#6500FF] hover:text-[#5000cc] transition-colors text-sm px-4 py-2"
             >
-              Se connecter
+              {t('landing.nav.login')}
             </Link>
             <Link
               to="/signup"
               className="hidden sm:inline-flex bg-[#6500FF] hover:bg-[#5000cc] text-white font-semibold py-2 px-5 rounded-lg transition-colors text-sm"
             >
-              Commencer gratuitement
+              {t('landing.nav.getStarted')}
             </Link>
             <button
               className="lg:hidden p-2 text-[#6b6280] hover:text-[#1e1535]"
@@ -283,25 +242,25 @@ export default function LandingPage() {
         {/* Mobile menu */}
         {mobileMenuOpen && (
           <div className="lg:hidden border-t border-[#e8e2f3] bg-white px-4 py-4 space-y-2">
-            {['Fonctionnalités', "Cas d'usage", 'Tarifs'].map((item) => (
+            {NAV_ITEMS.map((item) => (
               <a
-                key={item}
-                href={`#${item.toLowerCase().replace(/['\s]/g, '-')}`}
+                key={item.href}
+                href={item.href}
                 className="block text-[#6b6280] hover:text-[#6500FF] text-sm font-medium py-2"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                {item}
+                {item.label}
               </a>
             ))}
             <div className="pt-2 border-t border-[#e8e2f3] flex flex-col gap-2">
               <Link to="/login" className="text-[#6500FF] font-medium text-sm py-2">
-                Se connecter
+                {t('landing.nav.login')}
               </Link>
               <Link
                 to="/signup"
                 className="bg-[#6500FF] text-white font-semibold py-2.5 px-5 rounded-lg text-sm text-center"
               >
-                Commencer gratuitement
+                {t('landing.nav.getStarted')}
               </Link>
             </div>
           </div>
@@ -317,14 +276,13 @@ export default function LandingPage() {
         <div className="relative max-w-7xl mx-auto px-4 lg:px-8 pt-16 md:pt-24 pb-8">
           <div className="text-center max-w-3xl mx-auto">
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.1] tracking-tight text-[#1e1535] mb-6">
-              Laneo rassemble toutes vos tâches,{' '}
+              {t('landing.hero.title1')}{' '}
               <span className="bg-gradient-to-r from-[#6500FF] to-[#FF00F4] bg-clip-text text-transparent">
-                vos équipes et vos outils
+                {t('landing.hero.title2')}
               </span>
             </h1>
             <p className="text-lg sm:text-xl text-[#6b6280] mb-10 max-w-2xl mx-auto leading-relaxed">
-              Que vous gériez un projet d{"'"}équipe ou vos tâches personnelles, Laneo est l{"'"}outil Kanban simple et
-              puissant qui s{"'"}adapte à votre façon de travailler. Inscrivez-vous — c{"'"}est gratuit.
+              {t('landing.hero.subtitle')}
             </p>
 
             {/* Email CTA form */}
@@ -336,14 +294,14 @@ export default function LandingPage() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Votre adresse email"
+                placeholder={t('landing.hero.emailPlaceholder')}
                 className="flex-1 w-full sm:w-auto px-4 py-3.5 rounded-lg border border-[#d5cde8] bg-white text-[#1e1535] placeholder:text-[#a09bb0] focus:outline-none focus:ring-2 focus:ring-[#6500FF] focus:border-transparent text-sm"
               />
               <button
                 type="submit"
                 className="w-full sm:w-auto bg-[#6500FF] hover:bg-[#5000cc] text-white font-semibold py-3.5 px-8 rounded-lg transition-colors text-sm whitespace-nowrap flex items-center justify-center gap-2"
               >
-                C'est parti ! <ArrowRight size={16} />
+                {t('landing.hero.cta')} <ArrowRight size={16} />
               </button>
             </form>
           </div>
@@ -370,24 +328,28 @@ export default function LandingPage() {
       </section>
 
       {/* ── Feature sections (alternating) ─────────────────────────────────── */}
-      <section id="fonctionnalités" className="py-20 md:py-28">
+      <section id="features" className="py-20 md:py-28 bg-white">
         <div className="max-w-7xl mx-auto px-4 lg:px-8">
           <div className="text-center mb-16">
             <p className="text-[#6500FF] font-semibold text-sm mb-2 tracking-wide uppercase">
-              Fonctionnalités
+              {t('landing.featuresSection.sectionTag')}
             </p>
             <h2 className="text-3xl md:text-4xl font-bold text-[#1e1535] tracking-tight">
-              Tout ce dont vous avez besoin{' '}
+              {t('landing.featuresSection.title1')}{' '}
               <span className="bg-gradient-to-r from-[#6500FF] to-[#FF00F4] bg-clip-text text-transparent">
-                pour réussir
+                {t('landing.featuresSection.title2')}
               </span>
             </h2>
           </div>
 
           <div className="space-y-24 md:space-y-32">
-            {FEATURES.map((f, i) => {
-              const Illust = ILLUSTRATION_MAP[f.illustration]
+            {FEATURE_META.map((f, i) => {
               const isReversed = i % 2 === 1
+              const bullets = [
+                t(`landing.features.${f.key}.bullet1`),
+                t(`landing.features.${f.key}.bullet2`),
+                t(`landing.features.${f.key}.bullet3`),
+              ]
               return (
                 <div
                   key={f.id}
@@ -400,14 +362,16 @@ export default function LandingPage() {
                       style={{ backgroundColor: `${f.color}15`, color: f.color }}
                     >
                       <f.icon size={14} />
-                      {f.tagline}
+                      {t(`landing.features.${f.key}.tagline`)}
                     </div>
                     <h3 className="text-2xl md:text-3xl font-bold text-[#1e1535] leading-tight tracking-tight">
-                      {f.title}
+                      {t(`landing.features.${f.key}.title`)}
                     </h3>
-                    <p className="text-[#6b6280] text-base leading-relaxed">{f.description}</p>
+                    <p className="text-[#6b6280] text-base leading-relaxed">
+                      {t(`landing.features.${f.key}.description`)}
+                    </p>
                     <ul className="space-y-3">
-                      {f.bullets.map((b) => (
+                      {bullets.map((b) => (
                         <li key={b} className="flex items-start gap-3 text-sm text-[#374151]">
                           <div
                             className="mt-0.5 rounded-full p-0.5"
@@ -423,7 +387,7 @@ export default function LandingPage() {
                   {/* Illustration */}
                   <div className="lg:w-1/2 w-full">
                     <div className="rounded-xl overflow-hidden shadow-lg border border-[#e8e2f3]">
-                      <Illust />
+                      {renderIllustration(f.illustration)}
                     </div>
                   </div>
                 </div>
@@ -434,31 +398,31 @@ export default function LandingPage() {
       </section>
 
       {/* ── Use cases ──────────────────────────────────────────────────────── */}
-      <section id="cas-d-usage" className="py-20 md:py-28 bg-gradient-to-b from-[#f8f6ff] to-white">
+      <section id="use-cases" className="py-20 md:py-28 bg-gradient-to-b from-[#f8f6ff] to-white">
         <div className="max-w-7xl mx-auto px-4 lg:px-8">
           <div className="text-center mb-16">
             <p className="text-[#FF00F4] font-semibold text-sm mb-2 tracking-wide uppercase">
-              Cas d'usage
+              {t('landing.useCases.sectionTag')}
             </p>
             <h2 className="text-3xl md:text-4xl font-bold text-[#1e1535] tracking-tight">
-              Un outil conçu pour{' '}
+              {t('landing.useCases.title1')}{' '}
               <span className="bg-gradient-to-r from-[#FF00F4] to-[#6500FF] bg-clip-text text-transparent">
-                chaque équipe
+                {t('landing.useCases.title2')}
               </span>
             </h2>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {USE_CASES.map((uc) => (
+            {USE_CASE_META.map((uc) => (
               <div
-                key={uc.title}
+                key={uc.key}
                 className="group bg-white rounded-xl p-6 border border-[#e8e2f3] hover:border-[#6500FF]/30 hover:shadow-lg hover:shadow-[#6500FF]/5 transition-all duration-300"
               >
                 <div className="w-12 h-12 rounded-lg bg-[#f0ecfa] flex items-center justify-center mb-4 group-hover:bg-[#6500FF] transition-colors">
                   <uc.icon size={22} className="text-[#6500FF] group-hover:text-white transition-colors" />
                 </div>
-                <h3 className="font-semibold text-[#1e1535] mb-2">{uc.title}</h3>
-                <p className="text-sm text-[#6b6280] leading-relaxed">{uc.description}</p>
+                <h3 className="font-semibold text-[#1e1535] mb-2">{t(`landing.useCases.${uc.key}.title`)}</h3>
+                <p className="text-sm text-[#6b6280] leading-relaxed">{t(`landing.useCases.${uc.key}.description`)}</p>
               </div>
             ))}
           </div>
@@ -468,16 +432,7 @@ export default function LandingPage() {
       {/* ── Highlights strip ───────────────────────────────────────────────── */}
       <section className="py-16 bg-white">
         <div className="max-w-5xl mx-auto px-4 lg:px-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {[
-            { icon: GripVertical, title: 'Drag & Drop', desc: 'Déplacez vos cartes entre colonnes en un geste' },
-            {
-              icon: Bell,
-              title: 'Notifications',
-              desc: 'Restez informé de chaque changement en temps réel',
-            },
-            { icon: Shield, title: 'Sécurisé', desc: 'Authentification Supabase & données chiffrées' },
-            { icon: Star, title: 'Open & Gratuit', desc: 'Toutes les fonctionnalités, sans limite' },
-          ].map((h) => (
+          {HIGHLIGHTS.map((h) => (
             <div key={h.title} className="text-center">
               <div className="w-12 h-12 rounded-xl bg-[#6500FF]/10 flex items-center justify-center mx-auto mb-3">
                 <h.icon size={22} className="text-[#6500FF]" />
@@ -490,7 +445,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── Final CTA ──────────────────────────────────────────────────────── */}
-      <section id="tarifs" className="relative overflow-hidden py-24 md:py-32">
+      <section id="pricing" className="relative overflow-hidden py-24 md:py-32">
         <div className="absolute inset-0 bg-gradient-to-br from-[#6500FF] to-[#4a00b3]" />
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-10 left-10 w-64 h-64 bg-white rounded-full blur-3xl" />
@@ -499,10 +454,10 @@ export default function LandingPage() {
 
         <div className="relative max-w-3xl mx-auto text-center px-4 lg:px-8">
           <h2 className="text-3xl md:text-5xl font-extrabold text-white leading-tight tracking-tight mb-6">
-            Prêt à mieux organiser votre travail&nbsp;?
+            {t('landing.cta.title')}
           </h2>
           <p className="text-lg text-white/80 mb-10 max-w-xl mx-auto leading-relaxed">
-            Rejoignez Laneo dès maintenant — c'est gratuit, sans carte bancaire, et prêt en quelques secondes.
+            {t('landing.cta.subtitle')}
           </p>
           <form
             onSubmit={handleGetStarted}
@@ -512,14 +467,14 @@ export default function LandingPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Votre adresse email"
+              placeholder={t('landing.hero.emailPlaceholder')}
               className="flex-1 w-full sm:w-auto px-4 py-3.5 rounded-lg bg-white/10 border border-white/20 text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-white/40 focus:border-transparent text-sm backdrop-blur"
             />
             <button
               type="submit"
               className="w-full sm:w-auto bg-white hover:bg-gray-100 text-[#6500FF] font-semibold py-3.5 px-8 rounded-lg transition-colors text-sm whitespace-nowrap flex items-center justify-center gap-2"
             >
-              Commencer gratuitement <ChevronRight size={16} />
+              {t('landing.cta.button')} <ChevronRight size={16} />
             </button>
           </form>
         </div>
@@ -536,43 +491,43 @@ export default function LandingPage() {
                 <span className="font-bold text-lg text-white">Laneo</span>
               </Link>
               <p className="text-sm leading-relaxed text-white/50">
-                L'outil Kanban simple et puissant pour organiser vos projets et collaborer en temps réel.
+                {t('landing.footer.tagline')}
               </p>
             </div>
 
-            {/* Produit */}
+            {/* Product */}
             <div>
-              <h4 className="text-white font-semibold text-sm mb-4">Produit</h4>
+              <h4 className="text-white font-semibold text-sm mb-4">{t('landing.footer.product')}</h4>
               <ul className="space-y-2 text-sm">
-                <li><a href="#fonctionnalités" className="hover:text-white transition-colors">Fonctionnalités</a></li>
-                <li><a href="#cas-d-usage" className="hover:text-white transition-colors">Cas d'usage</a></li>
-                <li><a href="#tarifs" className="hover:text-white transition-colors">Tarifs</a></li>
+                <li><a href="#features" className="hover:text-white transition-colors">{t('landing.nav.features')}</a></li>
+                <li><a href="#use-cases" className="hover:text-white transition-colors">{t('landing.nav.useCases')}</a></li>
+                <li><a href="#pricing" className="hover:text-white transition-colors">{t('landing.nav.pricing')}</a></li>
               </ul>
             </div>
 
-            {/* Ressources */}
+            {/* Resources */}
             <div>
-              <h4 className="text-white font-semibold text-sm mb-4">Ressources</h4>
+              <h4 className="text-white font-semibold text-sm mb-4">{t('landing.footer.resources')}</h4>
               <ul className="space-y-2 text-sm">
-                <li><a href="#" className="hover:text-white transition-colors">Guide de démarrage</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Blog</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Changelog</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">{t('landing.footer.startGuide')}</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">{t('landing.footer.blog')}</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">{t('landing.footer.changelog')}</a></li>
               </ul>
             </div>
 
-            {/* Légal */}
+            {/* Legal */}
             <div>
-              <h4 className="text-white font-semibold text-sm mb-4">Légal</h4>
+              <h4 className="text-white font-semibold text-sm mb-4">{t('landing.footer.legal')}</h4>
               <ul className="space-y-2 text-sm">
-                <li><a href="#" className="hover:text-white transition-colors">Mentions légales</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Politique de confidentialité</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">CGU</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">{t('landing.footer.legalNotice')}</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">{t('landing.footer.privacy')}</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">{t('landing.footer.terms')}</a></li>
               </ul>
             </div>
           </div>
 
           <div className="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p className="text-xs text-white/40">© {new Date().getFullYear()} Laneo. Tous droits réservés.</p>
+            <p className="text-xs text-white/40">{t('landing.footer.copyright', { year: new Date().getFullYear() })}</p>
             <div className="flex items-center gap-4">
               <a href="#" className="text-white/40 hover:text-white transition-colors" aria-label="Twitter">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>

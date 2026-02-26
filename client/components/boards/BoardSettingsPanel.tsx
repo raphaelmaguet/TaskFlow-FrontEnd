@@ -3,6 +3,7 @@
  * Onglets : Arrière-plan · Membres & permissions
  */
 import { useState, useEffect, useCallback, useRef, type DragEvent as ReactDragEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import {
   X,
@@ -65,6 +66,7 @@ interface BoardSettingsPanelProps {
 }
 
 export default function BoardSettingsPanel({ board, onClose }: BoardSettingsPanelProps) {
+  const { t } = useTranslation()
   const [tab, setTab] = useState<SettingsTab>('background')
   const updateBoard = useUpdateBoard(board.id)
 
@@ -86,16 +88,16 @@ export default function BoardSettingsPanel({ board, onClose }: BoardSettingsPane
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-700/50">
           <div className="flex items-center gap-2">
             <Settings className="h-5 w-5 text-slate-400" />
-            <h2 className="text-lg font-bold text-white">Paramètres</h2>
+            <h2 className="text-lg font-bold text-white">{t('boardSettings.title')}</h2>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors" aria-label="Fermer">
+          <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors" aria-label={t('common.close')}>
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* ── Onglets ────────────────────────────────────────────────────────── */}
         <div className="flex border-b border-slate-700/50">
-          {([['background', 'Arrière-plan'], ['members', 'Membres']] as const).map(([key, label]) => (
+          {([['background', t('boardSettings.bgTab')], ['members', t('boardSettings.membersTab')]] as const).map(([key, label]) => (
             <button key={key} onClick={() => setTab(key)}
               className={cn('flex-1 py-3 text-sm font-semibold transition-colors',
                 tab === key ? 'text-white border-b-2 border-primary' : 'text-slate-400 hover:text-white'
@@ -122,6 +124,7 @@ export default function BoardSettingsPanel({ board, onClose }: BoardSettingsPane
 // ── Onglet Arrière-plan ───────────────────────────────────────────────────────
 
 function BackgroundTab({ board, updateBoard }: { board: BoardDTO; updateBoard: ReturnType<typeof useUpdateBoard> }) {
+  const { t } = useTranslation()
   const [pexelsQuery, setPexelsQuery] = useState('')
   const [debouncedQuery, setDebouncedQuery] = useState('')
   useEffect(() => {
@@ -151,13 +154,13 @@ function BackgroundTab({ board, updateBoard }: { board: BoardDTO; updateBoard: R
     <div className="p-5 space-y-6">
       {/* Aperçu actuel */}
       <div>
-        <p className="text-sm font-semibold text-slate-300 mb-2">Fond actuel</p>
+        <p className="text-sm font-semibold text-slate-300 mb-2">{t('createBoard.currentBg')}</p>
         <div className="w-full h-20 rounded-lg overflow-hidden ring-1 ring-white/10" style={bgPreviewStyle(board.background)} />
       </div>
 
       {/* Gradients */}
       <div>
-        <p className="text-sm font-semibold text-slate-300 mb-3">Dégradés</p>
+        <p className="text-sm font-semibold text-slate-300 mb-3">{t('createBoard.gradients')}</p>
         <div className="grid grid-cols-4 gap-2">
           {GRADIENT_PRESETS.map((p) => (
             <button key={p.value} type="button" title={p.label} onClick={() => selectPreset('gradient', p.value)}
@@ -170,7 +173,7 @@ function BackgroundTab({ board, updateBoard }: { board: BoardDTO; updateBoard: R
 
       {/* Couleurs */}
       <div>
-        <p className="text-sm font-semibold text-slate-300 mb-3">Couleurs</p>
+        <p className="text-sm font-semibold text-slate-300 mb-3">{t('createBoard.colorsLabel')}</p>
         <div className="grid grid-cols-6 gap-3">
           {COLOR_PRESETS.map((p) => (
             <button key={p.value} type="button" title={p.label} onClick={() => selectPreset('color', p.value)}
@@ -183,10 +186,10 @@ function BackgroundTab({ board, updateBoard }: { board: BoardDTO; updateBoard: R
 
       {/* Photos Pexels */}
       <div className="space-y-3">
-        <p className="text-sm font-semibold text-slate-300">Photos</p>
+        <p className="text-sm font-semibold text-slate-300">{t('createBoard.photosLabel')}</p>
         <div className="relative">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
-          <input type="text" placeholder="Rechercher une photo…" value={pexelsQuery} onChange={(e) => setPexelsQuery(e.target.value)}
+          <input type="text" placeholder={t('createBoard.searchPhotos')} value={pexelsQuery} onChange={(e) => setPexelsQuery(e.target.value)}
             className="w-full bg-[#111a22] border border-slate-600 rounded-lg py-2 pl-8 pr-3 text-sm text-white placeholder-slate-500 focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all" />
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -210,10 +213,10 @@ function BackgroundTab({ board, updateBoard }: { board: BoardDTO; updateBoard: R
             </button>
           ))}
           {pexelsLoading && <div className="col-span-3 flex justify-center py-4"><Loader2 className="h-5 w-5 text-slate-400 animate-spin" /></div>}
-          {!pexelsLoading && photos.length === 0 && <p className="col-span-3 text-xs text-slate-500 text-center py-6">Aucun résultat</p>}
+          {!pexelsLoading && photos.length === 0 && <p className="col-span-3 text-xs text-slate-500 text-center py-6">{t('common.noResults')}</p>}
         </div>
         <p className="text-[10px] text-slate-500 text-center">
-          Photos fournies par <a href="https://www.pexels.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-slate-300">Pexels</a>
+          {t('createBoard.pexelsAttrib')} <a href="https://www.pexels.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-slate-300">Pexels</a>
         </p>
       </div>
     </div>
@@ -223,18 +226,19 @@ function BackgroundTab({ board, updateBoard }: { board: BoardDTO; updateBoard: R
 // ── Onglet Membres ────────────────────────────────────────────────────────────
 
 function MembersTab({ board }: { board: BoardDTO }) {
+  const { t } = useTranslation()
   const { data: members = [], isLoading } = useBoardMembers(board.id)
   const removeMember = useRemoveMember(board.id)
   const [openMenu, setOpenMenu] = useState<string | null>(null)
 
   if (isLoading) {
-    return <div className="p-5 text-sm text-slate-400">Chargement des membres…</div>
+    return <div className="p-5 text-sm text-slate-400">{t('boardSettings.membersLoading')}</div>
   }
 
   return (
     <div className="p-5 space-y-4">
       <p className="text-sm text-slate-400">
-        Gérez les membres de ce board et leurs permissions.
+        {t('boardSettings.membersHint')}
       </p>
 
       <ul className="space-y-2">
@@ -245,7 +249,7 @@ function MembersTab({ board }: { board: BoardDTO }) {
 
       {members.length <= 1 && (
         <p className="text-xs text-slate-500 text-center pt-4">
-          Aucun autre membre. Utilisez le bouton « Inviter » dans le header du board.
+          {t('boardSettings.noOtherMembers')}
         </p>
       )}
     </div>
@@ -261,6 +265,7 @@ function MemberRow({ member, board, removeMember, openMenu, setOpenMenu }: {
 }) {
   const isOwner = member.role === 'owner'
   const isOpen = openMenu === member.userId
+  const { t } = useTranslation()
 
   return (
     <li className="flex items-center gap-3 bg-[#111a22] rounded-lg p-3 border border-slate-700/50">
@@ -314,7 +319,7 @@ function MemberRow({ member, board, removeMember, openMenu, setOpenMenu }: {
                 disabled={removeMember.isPending}
                 className="w-full text-left px-3 py-2 hover:bg-red-500/10 transition-colors flex items-center gap-2 text-red-400 hover:text-red-300">
                 <Trash2 className="h-4 w-4 shrink-0" />
-                <span className="text-sm">Retirer du board</span>
+                <span className="text-sm">{t('boardSettings.removeFromBoard')}</span>
               </button>
             </div>
           )}
