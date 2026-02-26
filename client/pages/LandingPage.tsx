@@ -23,7 +23,7 @@ const FEATURES = [
   {
     id: 'boards',
     tagline: 'Boards',
-    title: 'Visualisez vos projets d'un seul coup d'œil',
+    title: "Visualisez vos projets d'un seul coup d'œil",
     description:
       'Créez des boards Kanban pour chacun de vos projets. Colonnes personnalisables, drag & drop fluide — organisez votre travail exactement comme vous le souhaitez.',
     bullets: [
@@ -59,7 +59,7 @@ const FEATURES = [
     bullets: [
       'Vue calendrier intégrée',
       'Notifications en temps réel',
-      'Rappels d'échéances automatiques',
+      "Rappels d'échéances automatiques",
     ],
     icon: Clock,
     color: '#00C853',
@@ -80,7 +80,7 @@ const USE_CASES = [
   },
   {
     title: 'Suivi des tâches',
-    description: 'Deadlines, labels, priorités — tout ce qu'il faut pour ne rien oublier.',
+    description: "Deadlines, labels, priorités — tout ce qu'il faut pour ne rien oublier.",
     icon: Clock,
   },
   {
@@ -246,7 +246,7 @@ export default function LandingPage() {
               </span>
             </Link>
             <nav className="hidden lg:flex items-center gap-1">
-              {['Fonctionnalités', 'Cas d'usage', 'Tarifs'].map((item) => (
+              {['Fonctionnalités', "Cas d'usage", 'Tarifs'].map((item) => (
                 <a
                   key={item}
                   href={`#${item.toLowerCase().replace(/['\s]/g, '-')}`}
@@ -283,7 +283,7 @@ export default function LandingPage() {
         {/* Mobile menu */}
         {mobileMenuOpen && (
           <div className="lg:hidden border-t border-[#e8e2f3] bg-white px-4 py-4 space-y-2">
-            {['Fonctionnalités', 'Cas d'usage', 'Tarifs'].map((item) => (
+            {['Fonctionnalités', "Cas d'usage", 'Tarifs'].map((item) => (
               <a
                 key={item}
                 href={`#${item.toLowerCase().replace(/['\s]/g, '-')}`}
@@ -323,8 +323,8 @@ export default function LandingPage() {
               </span>
             </h1>
             <p className="text-lg sm:text-xl text-[#6b6280] mb-10 max-w-2xl mx-auto leading-relaxed">
-              Que vous gériez un projet d'équipe ou vos tâches personnelles, Laneo est l'outil Kanban simple et
-              puissant qui s'adapte à votre façon de travailler. Inscrivez-vous — c'est gratuit.
+              Que vous gériez un projet d{"'"}équipe ou vos tâches personnelles, Laneo est l{"'"}outil Kanban simple et
+              puissant qui s{"'"}adapte à votre façon de travailler. Inscrivez-vous — c{"'"}est gratuit.
             </p>
 
             {/* Email CTA form */}
