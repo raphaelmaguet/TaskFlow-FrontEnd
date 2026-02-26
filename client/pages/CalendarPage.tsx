@@ -120,7 +120,7 @@ function AddCardModal({ defaultDate, boardsWithColumns, onClose }: AddCardModalP
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
     >
-      <div className="w-full max-w-md bg-card rounded-xl shadow-2xl border border-border overflow-hidden">
+      <div className="w-full max-w-md bg-card rounded-xl shadow-2xl border border-border overflow-visible">
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
           <h2 className="font-semibold text-base">Nouvelle carte</h2>
           <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors">

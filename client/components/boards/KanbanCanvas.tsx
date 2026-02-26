@@ -7,6 +7,7 @@ import {
   DndContext,
   DragOverlay,
   PointerSensor,
+  TouchSensor,
   useSensor,
   useSensors,
   closestCenter,
@@ -20,8 +21,10 @@ import { cn } from '@/lib/utils'
 import { useBoardStore } from '@/stores/boardStore'
 import { useCreateColumn, useReorderColumns } from '@/hooks/useColumns'
 import { useMoveCard } from '@/hooks/useCards'
+import { useIsMobile } from '@/hooks/useIsMobile'
 import ColumnPanel from './ColumnPanel'
 import CardItem from './CardItem'
+import MobileKanbanView from './MobileKanbanView'
 import type { BoardDTO, CardDTO } from '@/types/api'
 
 const AddColumnSchema = z.object({ title: z.string().min(1).max(100) })
@@ -34,6 +37,7 @@ interface KanbanCanvasProps {
 }
 
 export default function KanbanCanvas({ board, isOwner, onCardClick }: KanbanCanvasProps) {
+  const isMobile = useIsMobile()
   const columns = useBoardStore((s) => s.columns)
   const cards = useBoardStore((s) => s.cards)
   const boardState = useBoardStore((s) => s.board)
@@ -49,9 +53,10 @@ export default function KanbanCanvas({ board, isOwner, onCardClick }: KanbanCanv
   const reorderColumns = useReorderColumns()
   const moveCard = useMoveCard()
 
-  // Capteur pointer avec seuil de distance pour préserver les clics
+  // Capteurs : pointer pour desktop, touch pour mobile (avec délai pour éviter les faux drags)
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 5 } })
   )
 
   /**
@@ -166,6 +171,12 @@ export default function KanbanCanvas({ board, isOwner, onCardClick }: KanbanCanv
   const activeCard = activeType === 'card' && activeId ? cards[activeId] : null
   const activeColumn = activeType === 'column' && activeId ? columns[activeId] : null
 
+  // ── Mode smartphone : colonnes empilées verticalement avec fold/unfold ────
+  if (isMobile) {
+    return <MobileKanbanView board={board} isOwner={isOwner} onCardClick={onCardClick} />
+  }
+
+  // ── Mode tablette / desktop : kanban horizontal avec drag & drop ───────────
   return (
     <DndContext
       sensors={sensors}
@@ -173,7 +184,7 @@ export default function KanbanCanvas({ board, isOwner, onCardClick }: KanbanCanv
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
     >
-      <div className="flex items-start gap-3 h-full overflow-x-auto p-4 pb-6">
+      <div className="flex items-start gap-2 sm:gap-3 h-full overflow-x-auto p-2 sm:p-4 pb-4 sm:pb-6">
         {/* Colonnes dans l'ordre via SortableContext horizontal */}
         <SortableContext items={columnOrder} strategy={horizontalListSortingStrategy}>
           {columnOrder.map((colId) => {
@@ -193,7 +204,7 @@ export default function KanbanCanvas({ board, isOwner, onCardClick }: KanbanCanv
 
         {/* Formulaire / Bouton ajout de colonne */}
         {addingColumn ? (
-          <div className="flex-shrink-0 w-64 bg-muted/50 border border-border rounded-xl p-3 space-y-2">
+          <div className="flex-shrink-0 w-[72vw] sm:w-64 bg-muted/50 border border-border rounded-xl p-3 space-y-2">
             <form onSubmit={handleSubmit(onAddColumn)}>
               <input
                 ref={addInputRef}
@@ -235,7 +246,7 @@ export default function KanbanCanvas({ board, isOwner, onCardClick }: KanbanCanv
         ) : (
           <button
             onClick={() => setAddingColumn(true)}
-            className="flex-shrink-0 w-64 flex items-center justify-center gap-2 rounded-xl border border-dashed border-border text-muted-foreground hover:text-foreground hover:bg-muted/50 h-12 text-sm transition-colors"
+            className="flex-shrink-0 w-[72vw] sm:w-64 flex items-center justify-center gap-2 rounded-xl border border-dashed border-border text-muted-foreground hover:text-foreground hover:bg-muted/50 h-12 text-sm transition-colors"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />

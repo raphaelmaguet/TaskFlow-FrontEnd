@@ -152,6 +152,25 @@ export interface WsColumnsReorderedPayload {
   columnOrder: string[]
 }
 
+// ── Notification ──────────────────────────────────────────────────────────────
+
+export type NotificationType = 'card_assigned' | 'checklist_item_assigned'
+
+export interface NotificationDTO {
+  id: string
+  recipientId: string
+  senderId: string
+  senderName: string
+  type: NotificationType
+  cardTitle: string
+  boardTitle: string
+  boardId: string
+  cardId: string
+  checklistItemText?: string
+  isRead: boolean
+  createdAt: string
+}
+
 // ── API responses ─────────────────────────────────────────────────────────────
 
 export interface ApiError {

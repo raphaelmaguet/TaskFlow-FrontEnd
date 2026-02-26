@@ -20,7 +20,7 @@ export const useThemeStore = create<ThemeState>()(
       theme: 'system',
       setTheme: (theme) => set({ theme }),
     }),
-    { name: 'taskflow-theme' },
+    { name: 'laneo-theme' },
   ),
 )
 

@@ -24,6 +24,7 @@ const InvitationPage = lazy(() => import('@/pages/InvitationPage'))
 const DashboardPage = lazy(() => import('@/pages/DashboardPage'))
 const BoardPage = lazy(() => import('@/pages/BoardPage'))
 const CalendarPage = lazy(() => import('@/pages/CalendarPage'))
+const ProfilePage = lazy(() => import('@/pages/ProfilePage'))
 const AdminPage = lazy(() => import('@/pages/AdminPage'))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
 
@@ -67,6 +68,7 @@ export default function App() {
                   <Route path="/dashboard" element={<DashboardPage />} />
                   <Route path="/board/:boardId" element={<BoardPage />} />
                   <Route path="/calendar" element={<CalendarPage />} />
+                  <Route path="/profile" element={<ProfilePage />} />
                   <Route
                     path="/admin"
                     element={

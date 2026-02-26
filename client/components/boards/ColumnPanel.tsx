@@ -107,7 +107,7 @@ export default function ColumnPanel({ column, boardId, isOwner, onCardClick, ove
     <div
       ref={setNodeRef}
       style={columnStyle}
-      className="flex-shrink-0 w-64 flex flex-col rounded-xl bg-muted/50 border border-border max-h-full"
+      className="flex-shrink-0 w-[72vw] sm:w-64 flex flex-col rounded-xl bg-muted/50 border border-border max-h-full"
     >
       {/* En-tête de colonne */}
       <div className="flex items-center justify-between px-3 pt-3 pb-2 gap-2">

@@ -16,11 +16,11 @@ export default function DashboardPage() {
   const archivedCount = archivedBoards?.length ?? 0
 
   return (
-    <div className="max-w-screen-xl mx-auto px-4 py-8">
+    <div className="max-w-screen-xl mx-auto px-3 sm:px-4 py-6 sm:py-8">
       {/* En-tête */}
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold">Mes boards</h1>
-        <div className="flex items-center gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <h1 className="text-xl sm:text-2xl font-bold">Mes boards</h1>
+        <div className="flex items-center gap-2 sm:gap-3">
           {/* Bouton Archives */}
           <button
             onClick={() => setShowArchived((v) => !v)}
@@ -54,7 +54,7 @@ export default function DashboardPage() {
 
       {/* États */}
       {isLoading && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="h-28 rounded-lg bg-muted animate-pulse" />
           ))}
@@ -80,7 +80,7 @@ export default function DashboardPage() {
       )}
 
       {!isLoading && !isError && boards && boards.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
           {boards.map((board) => (
             <BoardCard key={board.id} board={board} />
           ))}

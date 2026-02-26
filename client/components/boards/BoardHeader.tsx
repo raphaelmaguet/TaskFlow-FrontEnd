@@ -98,7 +98,7 @@ export default function BoardHeader({ board }: BoardHeaderProps) {
 
   return (
     <header
-      className="relative flex items-center gap-3 px-4 py-3 border-b border-white/20"
+      className="relative flex flex-wrap items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-3 border-b border-white/20"
       style={getBgStyle()}
     >
       {/* Overlay */}
@@ -136,14 +136,14 @@ export default function BoardHeader({ board }: BoardHeaderProps) {
       </div>
 
       {/* Actions */}
-      <div className="relative z-10 flex items-center gap-2">
+      <div className="relative z-10 flex items-center gap-1.5 sm:gap-2 flex-wrap">
         {/* Bouton Membres */}
         <button
           onClick={() => {
             setShowInvite(false)
             setShowMembers((v) => !v)
           }}
-          className="flex items-center gap-1.5 text-sm text-white/90 hover:text-white bg-black/25 hover:bg-black/40 rounded-md px-3 py-1.5 transition-colors"
+          className="flex items-center gap-1.5 text-xs sm:text-sm text-white/90 hover:text-white bg-black/25 hover:bg-black/40 rounded-md px-2 sm:px-3 py-1.5 transition-colors"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
@@ -153,7 +153,7 @@ export default function BoardHeader({ board }: BoardHeaderProps) {
               d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
             />
           </svg>
-          {board.members.length}
+          <span className="hidden sm:inline">{board.members.length}</span>
         </button>
 
         {/* Bouton Inviter */}
@@ -162,7 +162,7 @@ export default function BoardHeader({ board }: BoardHeaderProps) {
             setShowMembers(false)
             setShowInvite((v) => !v)
           }}
-          className="text-sm text-white/90 hover:text-white bg-black/25 hover:bg-black/40 rounded-md px-3 py-1.5 transition-colors"
+          className="text-xs sm:text-sm text-white/90 hover:text-white bg-black/25 hover:bg-black/40 rounded-md px-2 sm:px-3 py-1.5 transition-colors"
         >
           Inviter
         </button>
@@ -172,7 +172,7 @@ export default function BoardHeader({ board }: BoardHeaderProps) {
           <button
             onClick={handleArchive}
             disabled={deleteBoard.isPending}
-            className="text-sm text-white/90 hover:text-white bg-black/25 hover:bg-black/40 rounded-md px-3 py-1.5 transition-colors disabled:opacity-50"
+            className="text-xs sm:text-sm text-white/90 hover:text-white bg-black/25 hover:bg-black/40 rounded-md px-2 sm:px-3 py-1.5 transition-colors disabled:opacity-50"
           >
             Archiver
           </button>
@@ -182,13 +182,13 @@ export default function BoardHeader({ board }: BoardHeaderProps) {
         {isOwner && (
           <button
             onClick={() => setShowSettings(true)}
-            className="flex items-center gap-1.5 text-sm text-white/90 hover:text-white bg-black/25 hover:bg-black/40 rounded-md px-3 py-1.5 transition-colors"
+            className="flex items-center gap-1.5 text-xs sm:text-sm text-white/90 hover:text-white bg-black/25 hover:bg-black/40 rounded-md px-2 sm:px-3 py-1.5 transition-colors"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
-            Paramètres
+            <span className="hidden sm:inline">Paramètres</span>
           </button>
         )}
       </div>

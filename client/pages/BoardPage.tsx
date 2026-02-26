@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { useBoard } from '@/hooks/useBoards'
 import { useBoardStore } from '@/stores/boardStore'
 import { useAuth } from '@/lib/authContext'
@@ -26,7 +26,29 @@ export default function BoardPage() {
   // Connexion socket.io temps-réel pour ce board
   useBoardSocket(boardId)
 
+  const [searchParams, setSearchParams] = useSearchParams()
   const [activeCard, setActiveCard] = useState<CardDTO | null>(null)
+
+  // Ouvre automatiquement une carte si ?card=xxx est dans l'URL (ex: depuis notification)
+  useEffect(() => {
+    const cardIdParam = searchParams.get('card')
+    if (!cardIdParam || !board) return
+
+    // Chercher la carte dans toutes les colonnes du board
+    for (const col of board.columns) {
+      const found = col.cards.find((c) => c.id === cardIdParam)
+      if (found) {
+        setActiveCard(found)
+        // Nettoyer le query param pour ne pas ré-ouvrir au prochain render
+        setSearchParams((prev) => {
+          const next = new URLSearchParams(prev)
+          next.delete('card')
+          return next
+        }, { replace: true })
+        break
+      }
+    }
+  }, [board, searchParams, setSearchParams])
 
   if (isLoading) {
     return (

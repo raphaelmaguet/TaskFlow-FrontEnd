@@ -73,7 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(null)
     setUser(null)
     queryClient.clear()
-    navigate('/login', { replace: true })
+    navigate('/', { replace: true })
   }
 
   return (

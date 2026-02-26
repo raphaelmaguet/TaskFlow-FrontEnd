@@ -2,10 +2,11 @@ import { useEffect, useRef, useState, useMemo } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { X, UserCircle, Plus, Eye, EyeOff, Trash2, ListChecks } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useUpdateCard, useDeleteCard } from '@/hooks/useCards'
-import { useBoardMembers } from '@/hooks/useBoards'
-import type { CardDTO, CardLabelDTO } from '@/types/api'
+import { useBoardMembers, type BoardMemberInfo } from '@/hooks/useBoards'
+import type { CardDTO, CardLabelDTO, ChecklistItemDTO } from '@/types/api'
 
 // ── Presets labels ────────────────────────────────────────────────────────────
 
@@ -19,6 +20,7 @@ const LABEL_COLORS = [
 const CardFormSchema = z.object({
   title: z.string().min(1, 'Le titre est requis').max(200),
   description: z.string().max(5000).optional().default(''),
+  startDate: z.string().optional().default(''),
   deadline: z.string().optional().default(''),
 })
 
@@ -47,6 +49,11 @@ export default function CardModal({ card, boardId, onClose }: CardModalProps) {
   // Assignees state (local copy)
   const [assignees, setAssignees] = useState<string[]>(card.assignees)
 
+  // Checklist / Planificateur state
+  const [checklist, setChecklist] = useState<ChecklistItemDTO[]>(card.checklist ?? [])
+  const [showPlanificateur, setShowPlanificateur] = useState<boolean>((card.checklist ?? []).length > 0)
+  const [hideDone, setHideDone] = useState(false)
+
   const dialogRef = useRef<HTMLDivElement>(null)
 
   const {
@@ -59,6 +66,7 @@ export default function CardModal({ card, boardId, onClose }: CardModalProps) {
     defaultValues: {
       title: card.title,
       description: card.description ?? '',
+      startDate: card.startDate ? card.startDate.slice(0, 10) : '',
       deadline: card.deadline ? card.deadline.slice(0, 10) : '',
     },
   })
@@ -78,9 +86,11 @@ export default function CardModal({ card, boardId, onClose }: CardModalProps) {
       cardId: card.id,
       title: data.title,
       description: data.description,
+      startDate: data.startDate ? `${data.startDate}T00:00:00.000Z` : null,
       deadline: data.deadline ? `${data.deadline}T12:00:00.000Z` : null,
       labels,
       assignees,
+      checklist: showPlanificateur ? checklist.filter((i) => i.text.trim() !== '') : [],
     })
     onClose()
   }
@@ -108,14 +118,44 @@ export default function CardModal({ card, boardId, onClose }: CardModalProps) {
     )
   }
 
+  // ── Checklist helpers ─────────────────────────────────────────────────────
+  function addChecklistItem() {
+    setChecklist((prev) => [
+      ...prev,
+      { id: crypto.randomUUID(), text: '', isDone: false },
+    ])
+  }
+
+  function updateChecklistItem(id: string, changes: Partial<ChecklistItemDTO>) {
+    setChecklist((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, ...changes } : item))
+    )
+  }
+
+  function removeChecklistItem(id: string) {
+    setChecklist((prev) => prev.filter((item) => item.id !== id))
+  }
+
+  function removePlanificateur() {
+    setChecklist([])
+    setShowPlanificateur(false)
+  }
+
+  const checklistDone = checklist.filter((i) => i.isDone).length
+  const checklistTotal = checklist.length
+  const checklistPercent = checklistTotal > 0 ? Math.round((checklistDone / checklistTotal) * 100) : 0
+
+  const visibleChecklist = hideDone ? checklist.filter((i) => !i.isDone) : checklist
+
   const hasChanges =
     isDirty ||
     JSON.stringify(labels) !== JSON.stringify(card.labels) ||
-    JSON.stringify(assignees) !== JSON.stringify(card.assignees)
+    JSON.stringify(assignees) !== JSON.stringify(card.assignees) ||
+    JSON.stringify(checklist) !== JSON.stringify(card.checklist ?? [])
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-start sm:items-start justify-center bg-black/50 backdrop-blur-sm sm:p-4 overflow-y-auto"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
@@ -125,11 +165,11 @@ export default function CardModal({ card, boardId, onClose }: CardModalProps) {
     >
       <div
         ref={dialogRef}
-        className="w-full max-w-2xl bg-card rounded-xl shadow-2xl my-8"
+        className="w-full max-w-2xl bg-card rounded-xl shadow-2xl my-0 sm:my-8 min-h-screen sm:min-h-0 max-h-screen sm:max-h-[90vh] flex flex-col"
       >
-        <form onSubmit={handleSubmit(onSubmit)}>
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1 overflow-hidden">
           {/* Header */}
-          <div className="flex items-start gap-3 p-6 pb-4 border-b border-border">
+          <div className="flex items-start gap-3 p-4 sm:p-6 pb-4 border-b border-border shrink-0">
             <div className="flex-1 space-y-1">
               <label htmlFor="card-title" className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
                 Titre
@@ -156,9 +196,94 @@ export default function CardModal({ card, boardId, onClose }: CardModalProps) {
             </button>
           </div>
 
-          <div className="p-6 grid grid-cols-1 md:grid-cols-[1fr_220px] gap-6">
+          <div className="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-[1fr_200px] gap-4 sm:gap-6 overflow-y-auto flex-1">
             {/* Colonne principale */}
             <div className="space-y-5">
+              {/* ── Planificateur (checklist) ──────────────────────────────────── */}
+              {showPlanificateur && (
+                <div className="space-y-3 border border-border rounded-lg p-4 bg-muted/30">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <ListChecks className="h-4 w-4 text-primary" />
+                      <p className="text-sm font-semibold">Planificateur</p>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setHideDone((v) => !v)}
+                        className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors px-2 py-1 rounded hover:bg-muted"
+                        title={hideDone ? 'Afficher les éléments terminés' : 'Masquer les éléments terminés'}
+                      >
+                        {hideDone ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+                        {hideDone ? 'Afficher' : 'Masquer'} terminés
+                      </button>
+                      <button
+                        type="button"
+                        onClick={removePlanificateur}
+                        className="flex items-center gap-1 text-xs text-destructive hover:text-destructive/80 transition-colors px-2 py-1 rounded hover:bg-destructive/10"
+                        title="Supprimer le planificateur"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Barre de progression */}
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
+                      <span>{checklistDone}/{checklistTotal} terminé{checklistDone > 1 ? 's' : ''}</span>
+                      <span>{checklistPercent}%</span>
+                    </div>
+                    <div className="h-2 bg-muted rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-primary rounded-full transition-all duration-300"
+                        style={{ width: `${checklistPercent}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Items */}
+                  <div className="space-y-0.5">
+                    {visibleChecklist.map((item) => (
+                      <ChecklistItemRow
+                        key={item.id}
+                        item={item}
+                        members={members}
+                        onChange={(changes) => updateChecklistItem(item.id, changes)}
+                        onRemove={() => removeChecklistItem(item.id)}
+                      />
+                    ))}
+                    {hideDone && checklistDone > 0 && (
+                      <p className="text-xs text-muted-foreground italic pl-6 pt-1">
+                        {checklistDone} élément{checklistDone > 1 ? 's' : ''} terminé{checklistDone > 1 ? 's' : ''} masqué{checklistDone > 1 ? 's' : ''}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Ajouter un item */}
+                  <button
+                    type="button"
+                    onClick={addChecklistItem}
+                    className="flex items-center gap-1.5 text-sm text-primary hover:text-primary/80 transition-colors pt-1"
+                  >
+                    <Plus className="h-4 w-4" />
+                    Ajouter un élément
+                  </button>
+                </div>
+              )}
+
+              {/* Bouton pour activer le Planificateur s'il n'est pas visible */}
+              {!showPlanificateur && (
+                <button
+                  type="button"
+                  onClick={() => setShowPlanificateur(true)}
+                  className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground border border-dashed border-border rounded-lg px-4 py-2.5 w-full hover:bg-muted/50 transition-colors"
+                >
+                  <ListChecks className="h-4 w-4" />
+                  Ajouter un planificateur
+                </button>
+              )}
+
               {/* Description */}
               <div className="space-y-1.5">
                 <label htmlFor="card-desc" className="text-sm font-medium">
@@ -236,7 +361,20 @@ export default function CardModal({ card, boardId, onClose }: CardModalProps) {
             </div>
 
             {/* Sidebar */}
-            <div className="space-y-5">
+            <div className="space-y-5 overflow-visible min-w-0">
+              {/* Start Date */}
+              <div className="space-y-1.5">
+                <label htmlFor="card-start-date" className="text-sm font-medium">
+                  Date de début
+                </label>
+                <input
+                  id="card-start-date"
+                  type="date"
+                  {...register('startDate')}
+                  className="w-full max-w-full min-w-0 text-sm border rounded px-2 py-1.5 bg-background focus:outline-none focus:ring-2 focus:ring-ring [&::-webkit-calendar-picker-indicator]:cursor-pointer"
+                />
+              </div>
+
               {/* Deadline */}
               <div className="space-y-1.5">
                 <label htmlFor="card-deadline" className="text-sm font-medium">
@@ -246,7 +384,7 @@ export default function CardModal({ card, boardId, onClose }: CardModalProps) {
                   id="card-deadline"
                   type="date"
                   {...register('deadline')}
-                  className="w-full text-sm border rounded px-3 py-1.5 bg-background focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full max-w-full min-w-0 text-sm border rounded px-2 py-1.5 bg-background focus:outline-none focus:ring-2 focus:ring-ring [&::-webkit-calendar-picker-indicator]:cursor-pointer"
                 />
               </div>
 
@@ -284,7 +422,7 @@ export default function CardModal({ card, boardId, onClose }: CardModalProps) {
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-between px-6 py-4 border-t border-border">
+          <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-t border-border shrink-0">
             <button
               type="button"
               onClick={handleDelete}
