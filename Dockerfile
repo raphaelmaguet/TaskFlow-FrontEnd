@@ -7,6 +7,9 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
+
+# Increase Node memory limit for Vite build on constrained environments
+ENV NODE_OPTIONS="--max-old-space-size=2048"
 RUN npm run build
 
 # ── Stage 2 : Serve with nginx ───────────────────────────────────────────────
