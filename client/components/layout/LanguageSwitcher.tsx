@@ -45,13 +45,13 @@ export default function LanguageSwitcher({ variant = 'dropdown', className }: La
         <span className="hidden sm:inline text-xs text-muted-foreground">{currentLang.code.toUpperCase()}</span>
       </button>
 
-      <div className="absolute right-0 top-full mt-1 w-36 bg-card border border-border rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 z-50">
+      <div className="absolute right-0 top-full mt-1 w-36 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 z-50">
         {SUPPORTED_LANGS.map((lang) => (
           <button
             key={lang.code}
             onClick={() => i18n.changeLanguage(lang.code)}
             className={cn(
-              'w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-muted transition-colors first:rounded-t-lg last:rounded-b-lg',
+              'w-full flex items-center gap-2 px-3 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors first:rounded-t-lg last:rounded-b-lg',
               lang.code === i18n.language && 'bg-primary/5 text-primary font-medium',
             )}
           >
