@@ -167,7 +167,7 @@ export default function CardModal({ card, boardId, onClose }: CardModalProps) {
     >
       <div
         ref={dialogRef}
-        className="w-full max-w-2xl bg-card rounded-xl shadow-2xl my-0 sm:my-8 min-h-screen sm:min-h-0 max-h-screen sm:max-h-[90vh] flex flex-col"
+        className="w-full sm:w-4/5 bg-card rounded-xl shadow-2xl my-0 sm:my-8 min-h-screen sm:min-h-0 max-h-screen sm:max-h-[90vh] flex flex-col"
       >
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1 overflow-hidden">
           {/* Header */}
