@@ -56,11 +56,11 @@ export default function ColumnPanel({ column, boardId, isOwner, onCardClick, ove
   const columnStyle: CSSProperties = overlay
     ? { boxShadow: '0 12px 32px rgba(0,0,0,0.20)', opacity: 0.95 }
     : {
-        transform: CSS.Transform.toString(transform),
-        transition,
-        opacity: isDragging ? 0.4 : 1,
-        zIndex: isDragging ? 20 : undefined,
-      }
+      transform: CSS.Transform.toString(transform),
+      transition,
+      opacity: isDragging ? 0.4 : 1,
+      zIndex: isDragging ? 20 : undefined,
+    }
 
   const titleForm = useForm<TitleForm>({
     resolver: zodResolver(TitleSchema),
@@ -109,7 +109,7 @@ export default function ColumnPanel({ column, boardId, isOwner, onCardClick, ove
     <div
       ref={setNodeRef}
       style={columnStyle}
-      className="flex-shrink-0 w-[72vw] sm:w-64 flex flex-col rounded-xl bg-muted/50 border border-border max-h-full"
+      className="flex-shrink-0 w-[80vw] sm:w-96 flex flex-col rounded-xl bg-muted/50 border border-border max-h-full"
     >
       {/* En-tête de colonne */}
       <div className="flex items-center justify-between px-3 pt-3 pb-2 gap-2">
@@ -176,7 +176,7 @@ export default function ColumnPanel({ column, boardId, isOwner, onCardClick, ove
       </div>
 
       {/* Liste des cartes */}
-      <div className="flex-1 overflow-y-auto px-2 pb-1 space-y-1.5 min-h-[2rem]">
+      <div className="flex-1 overflow-y-auto scrollbar-hide scroll-hint-bottom px-2 pb-1 space-y-1.5 min-h-[2rem]">
         {column.cards.length === 0 && !addingCard && (
           <div className="text-xs text-muted-foreground text-center py-3 border border-dashed border-border/50 rounded-lg">
             {t('column.noCards')}

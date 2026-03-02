@@ -204,7 +204,7 @@ export default function KanbanCanvas({ board, isOwner, onCardClick }: KanbanCanv
 
         {/* Formulaire / Bouton ajout de colonne */}
         {addingColumn ? (
-          <div className="flex-shrink-0 w-[72vw] sm:w-64 bg-muted/50 border border-border rounded-xl p-3 space-y-2">
+          <div className="flex-shrink-0 w-[80vw] sm:w-96 bg-muted/50 border border-border rounded-xl p-3 space-y-2">
             <form onSubmit={handleSubmit(onAddColumn)}>
               <input
                 ref={addInputRef}
@@ -246,7 +246,7 @@ export default function KanbanCanvas({ board, isOwner, onCardClick }: KanbanCanv
         ) : (
           <button
             onClick={() => setAddingColumn(true)}
-            className="flex-shrink-0 w-[72vw] sm:w-64 flex items-center justify-center gap-2 rounded-xl border border-dashed border-border text-muted-foreground hover:text-foreground hover:bg-muted/50 h-12 text-sm transition-colors"
+            className="flex-shrink-0 w-[80vw] sm:w-96 flex items-center justify-center gap-2 rounded-xl border border-dashed border-border text-muted-foreground hover:text-foreground hover:bg-muted/50 h-12 text-sm transition-colors"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -260,14 +260,14 @@ export default function KanbanCanvas({ board, isOwner, onCardClick }: KanbanCanv
       {createPortal(
         <DragOverlay dropAnimation={{ duration: 180, easing: 'ease' }}>
           {activeCard && (
-            <CardItem card={activeCard} onClick={() => {}} overlay />
+            <CardItem card={activeCard} onClick={() => { }} overlay />
           )}
           {activeColumn && (
             <ColumnPanel
               column={activeColumn}
               boardId={board.id}
               isOwner={isOwner}
-              onCardClick={() => {}}
+              onCardClick={() => { }}
               overlay
             />
           )}

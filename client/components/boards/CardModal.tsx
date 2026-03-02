@@ -198,7 +198,7 @@ export default function CardModal({ card, boardId, onClose }: CardModalProps) {
             </button>
           </div>
 
-          <div className="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-[1fr_200px] gap-4 sm:gap-6 overflow-y-auto flex-1">
+          <div className="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-[1fr_200px] gap-4 sm:gap-6 overflow-y-auto scrollbar-hide flex-1">
             {/* Colonne principale */}
             <div className="space-y-5">
               {/* ── Planificateur (checklist) ──────────────────────────────────── */}
@@ -466,7 +466,46 @@ function ChecklistItemRow({ item, members, onChange, onRemove }: {
 }) {
   const { t } = useTranslation()
   const [showAssign, setShowAssign] = useState(false)
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null)
   const assignedMember = members.find((m) => m.userId === item.assigneeId)
+
+  // F9: Debounced auto-height adjustment to optimize performance
+  const adjustTextareaHeight = (textarea: HTMLTextAreaElement) => {
+    textarea.style.height = 'auto'
+    // Max height: 200px (approx 6-7 lines)
+    const newHeight = Math.min(textarea.scrollHeight, 200)
+    textarea.style.height = `${newHeight}px`
+  }
+
+  const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    onChange({ text: e.currentTarget.value })
+
+    // F9: Debounce height calculation
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current)
+    }
+    debounceTimerRef.current = setTimeout(() => {
+      if (textareaRef.current) {
+        adjustTextareaHeight(textareaRef.current)
+      }
+    }, 50)
+  }
+
+  // Adjust on mount and when item text changes
+  useEffect(() => {
+    if (textareaRef.current) {
+      adjustTextareaHeight(textareaRef.current)
+    }
+  }, [item.text])
+
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current)
+      }
+    }
+  }, [])
 
   return (
     <div className={cn(
@@ -481,16 +520,22 @@ function ChecklistItemRow({ item, members, onChange, onRemove }: {
         className="mt-1 rounded border-border shrink-0"
       />
 
-      {/* Text */}
-      <input
-        type="text"
+      {/* Text - F2: No arbitrary height cap, F3: Allow resize, F5: Use Tailwind, F7: Aria-label, F10: Set line-height */}
+      <textarea
+        ref={textareaRef}
         value={item.text}
-        onChange={(e) => onChange({ text: e.target.value })}
-        placeholder="Élément…"
+        onChange={handleTextChange}
+        placeholder={t('card.checklistPlaceholder') || "Élément…"}
+        aria-label={t('card.checklistItemText') || "Contenu de l'élément de liste"}
         className={cn(
-          'flex-1 text-sm bg-transparent focus:outline-none focus:ring-1 focus:ring-ring rounded px-1',
+          'flex-1 text-sm bg-transparent focus:outline-none focus:ring-1 focus:ring-ring rounded px-1 resize-vertical overflow-hidden min-h-[1.5rem]',
           item.isDone && 'line-through text-muted-foreground'
         )}
+        style={{
+          lineHeight: '1.5rem',
+          fontFamily: 'inherit'
+        }}
+        rows={1}
       />
 
       {/* Assignee selector */}

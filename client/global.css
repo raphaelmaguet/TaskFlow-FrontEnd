@@ -107,3 +107,36 @@
     white-space: pre;
   }
 }
+
+/* F1: Scrollbar-hide utility with improved browser support */
+@layer utilities {
+  .scrollbar-hide {
+    /* Firefox */
+    scrollbar-width: none;
+    /* IE and Edge */
+    -ms-overflow-style: none;
+  }
+
+  /* Chrome, Safari, and Edge Chromium */
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  /* F11: Subtle scroll hint for scrollable containers */
+  .scroll-hint-bottom {
+    position: relative;
+  }
+
+  .scroll-hint-bottom::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.05));
+    pointer-events: none;
+  }
+}
