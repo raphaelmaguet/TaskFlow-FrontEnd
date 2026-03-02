@@ -184,76 +184,78 @@ export default function KanbanCanvas({ board, isOwner, onCardClick }: KanbanCanv
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
     >
-      <div className="flex items-start gap-2 sm:gap-3 h-full overflow-x-auto p-2 sm:p-4 pb-4 sm:pb-6">
-        {/* Colonnes dans l'ordre via SortableContext horizontal */}
-        <SortableContext items={columnOrder} strategy={horizontalListSortingStrategy}>
-          {columnOrder.map((colId) => {
-            const col = columns[colId]
-            if (!col) return null
-            return (
-              <ColumnPanel
-                key={colId}
-                column={col}
-                boardId={board.id}
-                isOwner={isOwner}
-                onCardClick={onCardClick}
-              />
-            )
-          })}
-        </SortableContext>
+      <div className="flex justify-center w-full h-full">
+        <div className="flex items-start gap-2 sm:gap-3 h-full overflow-x-auto p-2 sm:p-4 pb-4 sm:pb-6 w-4/5">
+          {/* Colonnes dans l'ordre via SortableContext horizontal */}
+          <SortableContext items={columnOrder} strategy={horizontalListSortingStrategy}>
+            {columnOrder.map((colId) => {
+              const col = columns[colId]
+              if (!col) return null
+              return (
+                <ColumnPanel
+                  key={colId}
+                  column={col}
+                  boardId={board.id}
+                  isOwner={isOwner}
+                  onCardClick={onCardClick}
+                />
+              )
+            })}
+          </SortableContext>
 
-        {/* Formulaire / Bouton ajout de colonne */}
-        {addingColumn ? (
-          <div className="flex-shrink-0 w-[80vw] sm:w-96 bg-muted/50 border border-border rounded-xl p-3 space-y-2">
-            <form onSubmit={handleSubmit(onAddColumn)}>
-              <input
-                ref={addInputRef}
-                {...register('title')}
-                placeholder="Titre de la colonne…"
-                autoComplete="off"
-                className={cn(
-                  'w-full text-sm bg-background border rounded px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-ring mb-2',
-                  errors.title && 'border-destructive'
-                )}
-                onKeyDown={(e) => {
-                  if (e.key === 'Escape') {
-                    reset()
-                    setAddingColumn(false)
-                  }
-                }}
-              />
-              <div className="flex items-center gap-2">
-                <button
-                  type="submit"
-                  disabled={createColumn.isPending}
-                  className="px-3 py-1.5 text-xs rounded-md bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
-                >
-                  {createColumn.isPending ? 'Ajout…' : 'Ajouter'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    reset()
-                    setAddingColumn(false)
+          {/* Formulaire / Bouton ajout de colonne */}
+          {addingColumn ? (
+            <div className="flex-shrink-0 w-[80vw] sm:w-96 bg-muted/50 border border-border rounded-xl p-3 space-y-2">
+              <form onSubmit={handleSubmit(onAddColumn)}>
+                <input
+                  ref={addInputRef}
+                  {...register('title')}
+                  placeholder="Titre de la colonne…"
+                  autoComplete="off"
+                  className={cn(
+                    'w-full text-sm bg-background border rounded px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-ring mb-2',
+                    errors.title && 'border-destructive'
+                  )}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') {
+                      reset()
+                      setAddingColumn(false)
+                    }
                   }}
-                  className="text-muted-foreground hover:text-foreground text-lg leading-none transition-colors"
-                >
-                  ×
-                </button>
-              </div>
-            </form>
-          </div>
-        ) : (
-          <button
-            onClick={() => setAddingColumn(true)}
-            className="flex-shrink-0 w-[80vw] sm:w-96 flex items-center justify-center gap-2 rounded-xl border border-dashed border-border text-muted-foreground hover:text-foreground hover:bg-muted/50 h-12 text-sm transition-colors"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-            </svg>
-            Ajouter une colonne
-          </button>
-        )}
+                />
+                <div className="flex items-center gap-2">
+                  <button
+                    type="submit"
+                    disabled={createColumn.isPending}
+                    className="px-3 py-1.5 text-xs rounded-md bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
+                  >
+                    {createColumn.isPending ? 'Ajout…' : 'Ajouter'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      reset()
+                      setAddingColumn(false)
+                    }}
+                    className="text-muted-foreground hover:text-foreground text-lg leading-none transition-colors"
+                  >
+                    ×
+                  </button>
+                </div>
+              </form>
+            </div>
+          ) : (
+            <button
+              onClick={() => setAddingColumn(true)}
+              className="flex-shrink-0 w-[80vw] sm:w-96 flex items-center justify-center gap-2 rounded-xl border border-dashed border-border text-muted-foreground hover:text-foreground hover:bg-muted/50 h-12 text-sm transition-colors"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              </svg>
+              Ajouter une colonne
+            </button>
+          )}
+        </div>
       </div>
 
       {/* DragOverlay — clone visuel flottant pendant le drag */}
