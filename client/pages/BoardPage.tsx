@@ -23,7 +23,7 @@ export default function BoardPage() {
     return () => { reset() }
   }, [board, setBoard, reset])
 
-  const isOwner = !!(user && board && user.supabaseId === board.ownerId)
+  const isOwner = !!(user && board && user.authId === board.ownerId)
 
   // Connexion socket.io temps-réel pour ce board
   useBoardSocket(boardId)

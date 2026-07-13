@@ -75,7 +75,7 @@
     "highlights": {
       "dragDrop": { "title": "Drag & Drop", "desc": "Déplacez vos cartes entre colonnes en un geste" },
       "notifications": { "title": "Notifications", "desc": "Restez informé de chaque changement en temps réel" },
-      "secure": { "title": "Sécurisé", "desc": "Authentification Supabase & données chiffrées" },
+      "secure": { "title": "Sécurisé", "desc": "Authentification sécurisée & données chiffrées" },
       "openFree": { "title": "Open & Gratuit", "desc": "Toutes les fonctionnalités, sans limite" }
     },
     "cta": {

@@ -20,6 +20,7 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
 const LandingPage = lazy(() => import('@/pages/LandingPage'))
 const LoginPage = lazy(() => import('@/pages/LoginPage'))
 const SignupPage = lazy(() => import('@/pages/SignupPage'))
+const AuthCallbackPage = lazy(() => import('@/pages/AuthCallbackPage'))
 const InvitationPage = lazy(() => import('@/pages/InvitationPage'))
 const DashboardPage = lazy(() => import('@/pages/DashboardPage'))
 const BoardPage = lazy(() => import('@/pages/BoardPage'))
@@ -57,6 +58,7 @@ export default function App() {
               <Route path="/" element={<LandingPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/signup" element={<SignupPage />} />
+              <Route path="/auth/callback" element={<AuthCallbackPage />} />
               <Route path="/invitation/:token" element={<InvitationPage />} />
               {/* Alias pour les anciens liens générés avec /invitations/:token/accept */}
               <Route path="/invitations/:token/accept" element={<InvitationPage />} />

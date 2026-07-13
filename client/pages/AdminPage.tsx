@@ -170,7 +170,7 @@ export default function AdminPage() {
 
             {/* Lignes */}
             {!isLoading && users.map((user) => {
-              const isMe = user.supabaseId === me?.supabaseId
+              const isMe = user.authId === me?.authId
               const pending = updateUser.isPending && (updateUser.variables as { id: string })?.id === user.id
               const showConfirm = confirmAdminOff === user.id
 

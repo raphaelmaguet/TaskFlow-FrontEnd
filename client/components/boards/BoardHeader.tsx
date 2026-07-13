@@ -34,7 +34,7 @@ export default function BoardHeader({ board }: BoardHeaderProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { user } = useAuth()
-  const isOwner = user?.supabaseId === board.ownerId
+  const isOwner = user?.authId === board.ownerId
 
   const [editingTitle, setEditingTitle] = useState(false)
   const [showMembers, setShowMembers] = useState(false)

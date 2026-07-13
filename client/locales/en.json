@@ -75,7 +75,7 @@
     "highlights": {
       "dragDrop": { "title": "Drag & Drop", "desc": "Move your cards between columns with a single gesture" },
       "notifications": { "title": "Notifications", "desc": "Stay informed of every change in real time" },
-      "secure": { "title": "Secure", "desc": "Supabase authentication & encrypted data" },
+      "secure": { "title": "Secure", "desc": "Secure authentication & encrypted data" },
       "openFree": { "title": "Open & Free", "desc": "All features, no limits" }
     },
     "cta": {
