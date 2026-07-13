@@ -103,6 +103,8 @@
     "welcome": "Welcome back 👋",
     "googleButton": "Continue with Google",
     "googleLoading": "Signing in…",
+    "appleButton": "Continue with Apple",
+    "appleLoading": "Signing in…",
     "or": "or",
     "email": "Email",
     "password": "Password",
@@ -114,12 +116,15 @@
     "passwordRequired": "Password is required",
     "wrongCredentials": "Wrong email or password",
     "googleError": "Unable to sign in with Google",
+    "appleError": "Unable to sign in with Apple",
     "networkError": "Network error — please try again shortly"
   },
   "signup": {
     "tagline": "Create your free account",
     "googleButton": "Sign up with Google",
     "googleLoading": "Signing up…",
+    "appleButton": "Sign up with Apple",
+    "appleLoading": "Signing up…",
     "or": "or",
     "email": "Email",
     "password": "Password",
@@ -134,6 +139,7 @@
     "passwordMismatch": "Passwords do not match",
     "emailTaken": "This email address is already in use",
     "googleError": "Unable to sign up with Google",
+    "appleError": "Unable to sign up with Apple",
     "networkError": "Network error — please try again shortly"
   },
   "dashboard": {
