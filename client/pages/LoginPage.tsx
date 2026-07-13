@@ -5,7 +5,9 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
-import { supabase } from '@/lib/supabase'
+import { OAuthProvider } from 'appwrite'
+import { account } from '@/lib/appwrite'
+import { useAuth } from '@/lib/authContext'
 import { cn } from '@/lib/utils'
 import logoImg from '@/assets/Logo.png'
 import LanguageSwitcher from '@/components/layout/LanguageSwitcher'
@@ -14,6 +16,7 @@ export default function LoginPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
+  const { establishSession } = useAuth()
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
 
@@ -36,41 +39,35 @@ export default function LoginPage() {
   async function onSubmit(data: LoginForm) {
     setLoading(true)
     try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: data.email,
-        password: data.password,
-      })
-
-      if (error) {
-        setError('password', { message: t('login.wrongCredentials') })
-        return
-      }
+      await account.createEmailPasswordSession(data.email, data.password)
+      await establishSession()
 
       const redirect = searchParams.get('redirect')
       navigate(redirect ? decodeURIComponent(redirect) : '/dashboard', { replace: true })
-    } catch {
-      toast.error(t('login.networkError'))
+    } catch (err) {
+      const code = (err as { code?: number; type?: string })?.code
+      const type = (err as { code?: number; type?: string })?.type
+      if (code === 401 || type === 'user_invalid_credentials') {
+        setError('password', { message: t('login.wrongCredentials') })
+      } else {
+        toast.error(t('login.networkError'))
+      }
     } finally {
       setLoading(false)
     }
   }
 
-  async function handleGoogleLogin() {
+  function handleGoogleLogin() {
     setGoogleLoading(true)
     try {
       const redirect = searchParams.get('redirect')
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: `${window.location.origin}${redirect ? decodeURIComponent(redirect) : '/dashboard'}`,
-        },
-      })
-      if (error) {
-        toast.error(t('login.googleError'))
-      }
+      const target = redirect ? decodeURIComponent(redirect) : '/dashboard'
+      const successUrl = `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(target)}`
+      const failureUrl = `${window.location.origin}/login`
+      // Redirige le navigateur vers Google puis revient sur /auth/callback
+      account.createOAuth2Session(OAuthProvider.Google, successUrl, failureUrl)
     } catch {
-      toast.error(t('login.networkError'))
-    } finally {
+      toast.error(t('login.googleError'))
       setGoogleLoading(false)
     }
   }

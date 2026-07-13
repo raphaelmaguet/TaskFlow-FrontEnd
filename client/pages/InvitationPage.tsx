@@ -16,7 +16,7 @@ interface InvitationInfo {
 export default function InvitationPage() {
   const { t } = useTranslation()
   const { token } = useParams<{ token: string }>()
-  const { session, loading: authLoading } = useAuth()
+  const { authenticated, loading: authLoading } = useAuth()
   const navigate = useNavigate()
 
   const [info, setInfo] = useState<InvitationInfo | null>(null)
@@ -93,7 +93,7 @@ export default function InvitationPage() {
           <h1 className="text-2xl font-bold mt-1">{info.boardTitle}</h1>
         </div>
 
-        {session ? (
+        {authenticated ? (
           <button
             onClick={handleAccept}
             disabled={accepting}

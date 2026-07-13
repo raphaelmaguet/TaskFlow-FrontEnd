@@ -25,7 +25,7 @@ export function getSocket(): Socket {
 }
 
 /**
- * Connecte le socket avec le token JWT Supabase dans le handshake.
+ * Connecte le socket avec le JWT Appwrite dans le handshake.
  * Appeler depuis useBoardSocket au montage du BoardPage.
  */
 export function connectSocket(accessToken: string): Socket {

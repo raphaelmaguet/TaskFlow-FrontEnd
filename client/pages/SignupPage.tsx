@@ -5,7 +5,9 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
-import { supabase } from '@/lib/supabase'
+import { ID, OAuthProvider } from 'appwrite'
+import { account } from '@/lib/appwrite'
+import { useAuth } from '@/lib/authContext'
 import { cn } from '@/lib/utils'
 import logoImg from '@/assets/Logo.png'
 import LanguageSwitcher from '@/components/layout/LanguageSwitcher'
@@ -14,6 +16,7 @@ export default function SignupPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
+  const { establishSession } = useAuth()
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
 
@@ -45,45 +48,35 @@ export default function SignupPage() {
   async function onSubmit(data: SignupForm) {
     setLoading(true)
     try {
-      const { error } = await supabase.auth.signUp({
-        email: data.email,
-        password: data.password,
-      })
-
-      if (error) {
-        if (error.message.toLowerCase().includes('already')) {
-          setError('email', { message: t('signup.emailTaken') })
-        } else {
-          toast.error(error.message)
-        }
-        return
-      }
+      await account.create(ID.unique(), data.email, data.password)
+      await account.createEmailPasswordSession(data.email, data.password)
+      await establishSession()
 
       const redirect = searchParams.get('redirect')
       navigate(redirect ? decodeURIComponent(redirect) : '/dashboard', { replace: true })
-    } catch {
-      toast.error(t('signup.networkError'))
+    } catch (err) {
+      const code = (err as { code?: number; type?: string })?.code
+      const type = (err as { code?: number; type?: string })?.type
+      if (code === 409 || type === 'user_already_exists') {
+        setError('email', { message: t('signup.emailTaken') })
+      } else {
+        toast.error((err as { message?: string })?.message ?? t('signup.networkError'))
+      }
     } finally {
       setLoading(false)
     }
   }
 
-  async function handleGoogleSignup() {
+  function handleGoogleSignup() {
     setGoogleLoading(true)
     try {
       const redirect = searchParams.get('redirect')
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: `${window.location.origin}${redirect ? decodeURIComponent(redirect) : '/dashboard'}`,
-        },
-      })
-      if (error) {
-        toast.error(t('signup.googleError'))
-      }
+      const target = redirect ? decodeURIComponent(redirect) : '/dashboard'
+      const successUrl = `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(target)}`
+      const failureUrl = `${window.location.origin}/signup`
+      account.createOAuth2Session(OAuthProvider.Google, successUrl, failureUrl)
     } catch {
-      toast.error(t('signup.networkError'))
-    } finally {
+      toast.error(t('signup.googleError'))
       setGoogleLoading(false)
     }
   }

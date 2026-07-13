@@ -7,7 +7,7 @@ import { useAuth } from '@/lib/authContext'
  * - Après connexion, redirige vers l'URL d'origine.
  */
 export default function AuthGuard({ children }: { children?: React.ReactNode }) {
-  const { session, loading } = useAuth()
+  const { authenticated, loading } = useAuth()
   const location = useLocation()
 
   if (loading) {
@@ -18,7 +18,7 @@ export default function AuthGuard({ children }: { children?: React.ReactNode }) 
     )
   }
 
-  if (!session) {
+  if (!authenticated) {
     // Encode l'URL actuelle pour redirection après connexion
     const redirectTo = encodeURIComponent(location.pathname + location.search)
     return <Navigate to={`/login?redirect=${redirectTo}`} replace />
