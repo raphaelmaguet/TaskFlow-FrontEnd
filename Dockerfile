@@ -3,14 +3,17 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-COPY package.json package-lock.json ./
-RUN npm ci
+# pnpm via corepack (standard du projet — version épinglée par "packageManager")
+RUN corepack enable
+
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
 
 COPY . .
 
 # Increase Node memory limit for Vite build on constrained environments
 ENV NODE_OPTIONS="--max-old-space-size=2048"
-RUN npm run build
+RUN pnpm run build
 
 # ── Stage 2 : Serve with nginx ───────────────────────────────────────────────
 FROM nginx:alpine
