@@ -19,6 +19,7 @@ export default function SignupPage() {
   const { establishSession } = useAuth()
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
+  const [appleLoading, setAppleLoading] = useState(false)
 
   const SignupSchema = z
     .object({
@@ -81,6 +82,20 @@ export default function SignupPage() {
     }
   }
 
+  function handleAppleSignup() {
+    setAppleLoading(true)
+    try {
+      const redirect = searchParams.get('redirect')
+      const target = redirect ? decodeURIComponent(redirect) : '/dashboard'
+      const successUrl = `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(target)}`
+      const failureUrl = `${window.location.origin}/signup`
+      account.createOAuth2Session(OAuthProvider.Apple, successUrl, failureUrl)
+    } catch {
+      toast.error(t('signup.appleError'))
+      setAppleLoading(false)
+    }
+  }
+
   return (
     <div className="flex items-center justify-center min-h-screen p-8 bg-background">
       <div className="w-full max-w-sm space-y-6">
@@ -93,6 +108,19 @@ export default function SignupPage() {
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+          {/* Apple OAuth */}
+          <button
+            type="button"
+            onClick={handleAppleSignup}
+            disabled={appleLoading}
+            className="w-full flex items-center justify-center gap-3 rounded-md border bg-card px-4 py-2 text-sm font-medium hover:bg-accent transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
+              <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.29-.03-.015-.06-.045-.226-.045-.4 0-1.13.565-2.244 1.19-2.99.75-.9 2.06-1.6 3.06-1.64.017.114.05.303.05.406l.199-.006zm4.565 15.71c-.03.06-.463 1.58-1.518 3.12-.925 1.35-1.9 2.7-3.43 2.73-1.5.03-1.99-.89-3.71-.89-1.72 0-2.26.87-3.68.92-1.47.05-2.59-1.46-3.52-2.8-1.9-2.75-3.37-7.79-1.41-11.19.97-1.68 2.71-2.75 4.6-2.78 1.44-.03 2.79.97 3.67.97.87 0 2.5-1.2 4.22-1.02.72.03 2.73.29 4.02 2.2-.104.065-2.4 1.4-2.37 4.18.033 3.32 2.92 4.42 2.95 4.44z" />
+            </svg>
+            {appleLoading ? t('signup.appleLoading') : t('signup.appleButton')}
+          </button>
+
           {/* Google OAuth */}
           <button
             type="button"

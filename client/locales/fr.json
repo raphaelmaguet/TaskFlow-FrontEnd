@@ -103,6 +103,8 @@
     "welcome": "Bon retour 👋",
     "googleButton": "Continuer avec Google",
     "googleLoading": "Connexion…",
+    "appleButton": "Continuer avec Apple",
+    "appleLoading": "Connexion…",
     "or": "ou",
     "email": "Email",
     "password": "Mot de passe",
@@ -114,12 +116,15 @@
     "passwordRequired": "Le mot de passe est requis",
     "wrongCredentials": "Email ou mot de passe incorrect",
     "googleError": "Impossible de se connecter avec Google",
+    "appleError": "Impossible de se connecter avec Apple",
     "networkError": "Erreur réseau — réessayez dans quelques instants"
   },
   "signup": {
     "tagline": "Créez votre compte gratuitement",
     "googleButton": "S'inscrire avec Google",
     "googleLoading": "Inscription…",
+    "appleButton": "S'inscrire avec Apple",
+    "appleLoading": "Inscription…",
     "or": "ou",
     "email": "Email",
     "password": "Mot de passe",
@@ -134,6 +139,7 @@
     "passwordMismatch": "Les mots de passe ne correspondent pas",
     "emailTaken": "Cette adresse email est déjà utilisée",
     "googleError": "Impossible de s'inscrire avec Google",
+    "appleError": "Impossible de s'inscrire avec Apple",
     "networkError": "Erreur réseau — réessayez dans quelques instants"
   },
   "dashboard": {
